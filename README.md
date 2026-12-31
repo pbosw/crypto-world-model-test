@@ -1,7 +1,7 @@
 # Crypto world model test
 
 > **This is an unfinished test, not a working product.** Do not expect it to work or to make money. It is a personal
-> experiment, shared as it is, and nothing here is financial advice.
+> experiment, shared as it is.
 
 This project tests trading models on years of crypto prices, and lets one of them trade live prices with fake money.
 It never trades real money.
