@@ -79,9 +79,9 @@ These changes did not help:
 Luck alone can change the score of half a year by about 2.8. Small differences in these tables mean little. The file
 `tried.toml` has more details.
 
-## The trained encoders
+## The encoders
 
-The score depends strongly on which encoder the model uses. Two trained encoders are in `worldmodel/encoders/`:
+The score depends strongly on which encoder the model uses. I trained two:
 
 | | B1 | B2 |
 |---|---|---|
@@ -91,7 +91,10 @@ The score depends strongly on which encoder the model uses. Two trained encoders
 | Score of the whole model | 2.73 and 2.97 | 1.45 and -1.69 |
 
 I do not know why B2 scores lower. The cause may be the extra coins, the older data, less training for each coin, or luck.
-I started training a third encoder, B3, to find out if B1 was a lucky result. It is half finished and not included.
+I started training a third encoder, B3, to find out if B1 was a lucky result. It is half finished.
+
+The trained encoders are not in this repo, because they learned from Binance data and Binance does not allow sharing such
+models. You need to train your own, so your scores will be different.
 
 ## What still needs to be done
 
@@ -137,13 +140,12 @@ Then run these commands in this order:
 
 ```
 uv sync                                  # install
-uv run python -m worldmodel views B1     # run the prices through encoder B1, about 3 hours
+uv run python -m worldmodel encoder B1   # train an encoder, about 2.5 hours on an RTX 3080
+uv run python -m worldmodel views B1     # run the prices through the encoder, about 3 hours
 uv run python -m worldmodel score        # train the other parts and show the scores for 2022
 ```
 
 I have only used this with my own data, so you may run into problems.
-
-To train your own encoder, run `uv run python -m worldmodel encoder NAME`. This takes about 2.5 hours on an RTX 3080.
 
 ## Other code in this repo
 

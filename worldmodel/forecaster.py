@@ -1,5 +1,5 @@
-"""The world: a transformer that forecasts the next view of a coin, from its views of today and of
-the two days before. It is told no gain, no cost and no position."""
+"""The world model: a transformer that predicts the next view of a coin from today's views and the
+two days before. It is trained without returns, costs or positions."""
 
 from __future__ import annotations
 

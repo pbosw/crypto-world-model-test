@@ -3,8 +3,7 @@
 Try enough models and one looks good by luck. So all of them count, also the failed and the
 stopped ones. Each line holds the hash of the line before it, so an edit shows. Keep it in Git.
 
-On 2026-12-30 one model in it got another name (cryptogat), and the hashes from there on were worked
-out again. Nothing else was changed."""
+One model was renamed to cryptogat on 2026-12-30, and the hashes from there on were recalculated."""
 
 from __future__ import annotations
 

@@ -1,8 +1,8 @@
-"""The encoder: it learns what a view of 15 minutes is about, without being told any gain.
+"""The encoder: turns a 15-minute view into 144 numbers. It is trained without returns.
 
-LeJEPA, with the published settings of arXiv 2612.41421: two copies of a view, whose time was bent
-in different ways, must give the same numbers, while all numbers together stay round and spread out
-(SIGReg), so that it cannot say the same of everything."""
+This is LeJEPA with the settings from arXiv 2612.41421. Two time-warped copies of a view should
+get the same embedding, while SIGReg keeps the embeddings close to a standard normal so they do
+not collapse."""
 
 from __future__ import annotations
 
@@ -234,7 +234,7 @@ def learn(
         adam, lambda s: min(1, (s + 1) / 2000) * 0.5 * (1 + math.cos(math.pi * min(1, s / steps)))
     )
     luck, step = torch.Generator(DEVICE).manual_seed(seed), 0
-    path = market.DATA / "encoders" / f"{name}.pt"
+    path = _path(name)
     if path.exists():
         kept = torch.load(path, map_location=DEVICE, weights_only=True)
         net.load_state_dict(kept["net"])
@@ -292,10 +292,7 @@ def learn(
 
 
 def _path(name: str) -> Path:
-    """The one that was taught here, or else the one that comes with the code."""
-    own = market.DATA / "encoders" / f"{name}.pt"
-    given = market.HERE / "encoders" / f"{name}.pt"
-    return given if given.exists() and not own.exists() else own
+    return market.DATA / "encoders" / f"{name}.pt"
 
 
 def load(name: str) -> Encoder:

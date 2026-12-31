@@ -13,7 +13,7 @@ market_data_dir = "var/bot/market"
 control_socket = "var/bot/control.sock"
 
 [risk]
-max_total_drawdown = "0.50"  # the owner, 2026-12-28: at 15% the bot would stop long before a model is known
+max_total_drawdown = "0.50"  # 15% would stop it too soon: the models fell 46% and more in backtests
 max_quote_age_ns = 30_000_000_000  # each quote is confirmed every 10 seconds
 max_clock_drift_ns = 1_000_000_000  # it decides once a day, and Windows can be half a second off
 

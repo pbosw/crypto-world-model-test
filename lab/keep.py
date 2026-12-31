@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 def write(path: Path, data: bytes) -> None:
-    """Nobody ever reads half a file: the old one stays until the new one is whole."""
+    """Writes to a temporary file first, so a reader never sees half a file."""
     temporary = path.with_suffix(".tmp")
     temporary.write_bytes(data)
     temporary.replace(path)

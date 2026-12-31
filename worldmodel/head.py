@@ -1,9 +1,10 @@
-"""What to hold: a ridge makes a guess of the gain, and a small network makes a position of it.
+"""Turns forecasts into positions. A ridge regression predicts returns, and a small network sizes
+the positions.
 
-The network is taught on the Sharpe ratio of the windows of 15 minutes, after spread, fee and
-funding. It starts as the ridge alone. A position lasts: in each window it moves a part of the way
-to what the head wants, a part that is learned too, and only the change is paid (Garleanu and
-Pedersen, 2013). The paper instead goes in and out in every window."""
+The network is trained on the Sharpe ratio of 15-minute windows after spread, fee and funding. It
+starts out equal to the ridge. In each window a position moves part of the way to its target, and
+only the change is paid (Garleanu and Pedersen, 2013). That fraction is learned. The paper closes
+every position after each window instead."""
 
 from __future__ import annotations
 

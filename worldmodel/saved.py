@@ -1,6 +1,7 @@
-"""The names of saved files hold a fingerprint of what made them: the code, the settings and the
-files before them. So after a change of the code nothing old is scored by mistake, and after going
-back the old files are found again. Comments and docstrings do not count."""
+"""Names for saved files, with a hash of the code and settings that made them.
+
+After a code change the old files are no longer picked up. Comments and docstrings do not change
+the hash."""
 
 from __future__ import annotations
 

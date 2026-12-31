@@ -1,13 +1,12 @@
-"""The version that scored best, taught again and scored on 2022.
+"""Trains the best version and scores it on 2022.
 
-The world, the ridge and the head learn only from the days before the half that is scored. The first
-half is still not clean: the encoder B1 and the whitening of its views used January to June 2022,
-without any gains. The second half has no such problem.
+The forecaster, ridge and head only use data from before the period that is scored. The first
+half of 2022 is not a clean test: encoder B1 and the whitening used data up to June 2022, without
+returns.
 
-2022 is also the year on which every setting here was chosen, so both scores flatter the model.
-January to September 2023 was opened once, for an earlier version, which failed. October to December
-2023 is closed for one last test. So there is no command here for 2023: that is for the owner to
-decide."""
+All settings were chosen on 2022, so both scores are too optimistic. An earlier version was
+tested on January to September 2023 and failed. October to December 2023 is reserved for a final
+test."""
 
 from __future__ import annotations
 

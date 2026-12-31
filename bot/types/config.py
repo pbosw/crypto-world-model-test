@@ -18,7 +18,7 @@ from bot.types.risk import RiskLimits
 
 # How far an account may fall from its peak before the full stop, only with fake money. Every other
 # account stops at 15%. The models fell 46% and more in their backtests, and perp-momentum 27% (lab
-# tried perp), so with 15% the test would end too soon. The owner chose 50% and 40%.
+# tried perp), so with 15% the test would end too soon.
 _MOST = Decimal("0.15")
 _MOST_WITH_FAKE_MONEY = {"model": Decimal("0.50"), "perp-momentum": Decimal("0.40")}
 

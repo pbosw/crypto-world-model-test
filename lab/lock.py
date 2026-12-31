@@ -1,5 +1,5 @@
-"""The newest years are for the last test of a finished model. An agent tries many ideas, and each
-look at those years makes them worth less, so only the owner may open them (2026-12-29)."""
+"""Keeps the newest years for the last test of a finished model. Automated runs cannot use them,
+because every extra look makes a good result there mean less."""
 
 from __future__ import annotations
 
@@ -8,14 +8,14 @@ from collections.abc import Mapping
 from datetime import date
 from pathlib import Path
 
-AGENTS = ("AI_AGENT",)  # what the shell of an agent sets
-KEY = Path("var/OPEN-2024")  # opens the days, with the words of the owner in it
+AGENTS = ("AI_AGENT",)  # environment variables that mark an automated run
+KEY = Path("var/OPEN-2024")  # opens the locked days if it has a reason in it
 
 
 def refuse(
     root: Path, locked_after: date | None, last: date, env: Mapping[str, str] = os.environ
 ) -> None:
-    """Raises if an agent asks for a test that ends on a locked day. Not for the owner."""
+    """Raises if an automated run asks for a test that ends on a locked day."""
     if locked_after is None or last <= locked_after or not any(env.get(a) for a in AGENTS):
         return
     key = root / KEY

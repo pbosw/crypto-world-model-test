@@ -104,7 +104,7 @@ facts = [
     "Version 2 (half trend, wider band) was tested once on 2016 to 2019: Sharpe 1.55, trend 1.43, holding Bitcoin 1.48.",
     "Helped: learning positions after costs, only the 20 most traded coins, Bitcoin's trend as an input, cash below its averages, Kraken since 2013, ten networks.",
     "Did not help: more inputs, a larger network, very few coins (3 to 5 did worse than 10 to 30).",
-    "The higher fees of Binance.US from 2027-01-15 are left out, as the owner decided.",
+    "The higher fees of Binance.US from 2027-01-15 are left out.",
     "All years are used now: a next change can only be judged on new days, so with the paper bot.",
 ]
 source = "var/gru, attempts 17 and 19"
@@ -181,7 +181,7 @@ facts = [
     "2016 and 2017, prices of Kraken, 3 to 5 coins, no funding, four random starts: Sharpe 3.25 to 3.33, perp-momentum 3.02. It earned 46% to 48% a year, perp-momentum 76%, and fell 8% at worst, not 13%.",
     "In 2016 alone perp-momentum was better, 3.01 against 2.81 to 2.83. The lab chose parts of the network on 2016 to 2019, so these years are fresh for the mix but not for the network.",
     "2018 to 2023 with one setting changed at a time (size of the shorts, days in the average, part of the GRU, days of the rule): 1.27 to 1.45. As it is 1.39 and 1.38, perp-momentum alone 1.16.",
-    "Three quarters GRU looked better than half (1.45 and 1.43), but that was seen afterwards. The owner chose it on 2026-12-30 for the forecasts of `lab perps`, which keep half as well, to compare.",
+    "Three quarters GRU looked better than half (1.45 and 1.43), but that was seen afterwards. It is used for the forecasts of `lab perps`, which keep half as well, to compare.",
 ]
 source = "var/perps, not one of the attempts of the lab"
 

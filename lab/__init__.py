@@ -1,4 +1,4 @@
-"""The model lab: one plug for every trading model, and one honest test for all of them."""
+"""Backtests for the daily trading models."""
 
 from .forecast import Forecast
 from .plug import KEEP, Model, Past

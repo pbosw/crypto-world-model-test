@@ -9,8 +9,8 @@ The GRU was designed on the years until 2023, so only new days can show if it is
   with a perp at Coinbase that is not too dear. The average of the last three days, which saves
   costs.
 - rule: perp-momentum with Bitcoin and Ether, what the paper bot trades.
-- mix: three quarters gru, one quarter rule. The owner chose it on 2026-12-30, after it had scored
-  best on 2018 to 2023, so those years flatter it.
+- mix: three quarters gru, one quarter rule. Chosen after it had scored best on 2018 to
+  2023, so those years flatter it.
 - half: half of each, which was chosen before its scores were seen. To judge the mix against."""
 
 from __future__ import annotations
@@ -41,9 +41,9 @@ _SHORTS = 3 / 7
 _LOOKBACK = 28  # days
 _KNOWN = 180  # days of prices that a coin needs
 _DAYS = 3  # days of wanted positions in the average
-_FEE = 0.0005  # Coinbase, a side. Its own page could not be read (2026-12-29)
+_FEE = 0.0005  # Coinbase, a side. Not confirmed on its own page
 _LEAST_FEE = 0.15  # dollars for each contract
-_TOO_DEAR = 0.0025  # a side: AVAX, DOT and SHIB cost more than this on 2026-12-30
+_TOO_DEAR = 0.0025  # a side: AVAX, DOT and SHIB cost more than this in December 2026
 
 
 # ---- What it wants ----

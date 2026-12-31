@@ -1,7 +1,7 @@
-"""Candles of one second: reading a month of them, and cutting out views. README.md has the format.
+"""Loads one-second candles and cuts them into views. README.md describes the file format.
 
-A view is what the encoder sees: 896 seconds as 448 steps of 8 numbers, each group of them made
-comparable by itself, so a view says nothing about how expensive or how busy a coin is."""
+A view is the input of the encoder: 896 seconds as 448 steps of 8 columns. Each group of columns
+is normalized per view, so a view does not show how expensive or how busy a coin is."""
 
 from __future__ import annotations
 

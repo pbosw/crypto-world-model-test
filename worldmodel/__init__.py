@@ -1,15 +1,15 @@
-"""The world model of arXiv 2612.41421 for crypto: 44 coins, a decision every 15 minutes.
+"""World model for crypto, based on arXiv 2612.41421. It trades 44 coins every 15 minutes.
 
-It learns in four steps, each frozen before the next:
+It is trained in four steps. Each step is frozen before the next one starts:
 
-1. encoder.py: a network turns 15 minutes of one-second candles into 144 numbers.
-2. forecaster.py: a transformer forecasts the numbers of the next 15 minutes. This is the world.
-3. head.py: a ridge makes a first guess of the gain from the forecast and the last view.
-4. head.py: a small network makes positions of that, long and short, taught on what is left after
-   costs (the Sharpe ratio).
+1. encoder.py: turns 15 minutes of one-second candles into 144 numbers.
+2. forecaster.py: a transformer that predicts those numbers for the next 15 minutes.
+3. head.py: a ridge regression that predicts returns from the forecast and the last view.
+4. head.py: a small network that turns this into long and short positions, trained on the Sharpe
+   ratio after costs.
 
-candles.py reads the prices, views.py runs them through the encoder, market.py says which coins
-there are, what they earned and what trading them costs, and score.py puts it all together.
+candles.py loads the prices, views.py runs them through the encoder, market.py has the coins,
+returns and costs, and score.py runs everything.
 
-It needs a graphics card and 100 GB of candles, so it is not one of the daily models of lab/: the
-lab, the paper bot and the phone app cannot run it. What was measured: `lab tried 44`."""
+This is separate from the daily models in lab/ and needs a GPU. `lab tried 44` lists earlier
+results."""

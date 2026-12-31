@@ -1,7 +1,7 @@
 """A GRU that learns how much of each coin to hold, from what is left after costs.
 
-Until 2026-12-28 this model forecast the return of 7 days, and lost to Bitcoin (attempts 9, 12 and
-15): it did not learn which coins rise, bought tiny coins, and paid most of its money in costs. Now:
+The first version forecast the return of 7 days, and lost to Bitcoin (attempts 9, 12 and 15): it did
+not learn which coins rise, bought tiny coins, and paid most of its money in costs. Now:
 
 - it learns positions instead of forecasts, on the Sharpe ratio of the whole account after costs;
 - ten small networks learn apart, and their average counts, so one lucky start does not;

@@ -1,8 +1,8 @@
-"""Every 15 minutes of every coin through the frozen encoder, once for each way to cut the days.
+"""Runs every 15-minute view through the encoder, once for each way of cutting up the days.
 
-`encode` makes a file for each coin and month, and `tables` puts them together in one table by day
-and place, made comparable: the 64 main directions of the 144 numbers, each of the same size and
-with nothing in common (whitening). That uses views until June 2022 and no gains."""
+`encode` writes one file per coin and month. `tables` combines them into one table by day and
+place, and reduces the 144 numbers to 64 whitened principal components. The whitening uses views
+up to June 2022 and no returns."""
 
 from __future__ import annotations
 

@@ -14,7 +14,7 @@ control_socket = "/run/crypto-world-model-test-perp/control.sock"
 
 [risk]
 max_perp_gross_leverage = "1"
-# The owner, 2026-12-29: it fell 27% in the backtest from 2018, so 15% would stop it too soon.
+# It fell 27% in the backtest from 2018, so 15% would stop it too soon.
 max_total_drawdown = "0.40"
 
 [strategy]

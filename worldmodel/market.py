@@ -1,8 +1,8 @@
-"""Which coins there are on a day, what they earned, and what trading them costs.
+"""Coins, returns and trading costs.
 
-Tables come in two shapes. By place: (day, place, window), where a place holds another coin each
-quarter. By coin: (coin, time), one line of time for each coin, over midnight. `by_coin` and
-`by_place` turn one into the other. A gain is always the one of a coin minus that of Bitcoin."""
+Tables have two layouts. By place: (day, place, window), where a place can hold a different coin
+each quarter. By coin: (coin, time), one continuous time line per coin. `by_coin` and `by_place`
+convert between them. Returns are always relative to Bitcoin."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ HERE = Path(__file__).parent
 DATA = HERE.parent / "var" / "worldmodel"  # not in Git
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 FIRST_DAY = date(2019, 1, 1)
-DAYS = 1826  # until 2023-12-31. Later days are locked by the owner: lab/lock.py
+DAYS = 1826  # until 2023-12-31. Later days are locked: lab/lock.py
 KEPT = 1734  # the first day whose gains nothing reads, 2023-10-01: for one last test
 PERPS_SINCE = 731  # 2021-01-01: before it most coins had no perp, so those days only teach
 WINDOW = 900  # seconds between two decisions
