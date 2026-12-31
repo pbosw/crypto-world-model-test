@@ -1,7 +1,8 @@
 """Daily candles of data.binance.vision. No account or key is needed.
 
-Its terms of December 21, 2026 allow research and automated trading with your own money. They do
-not allow sharing the data, or a model that learned from it. Nothing is ever traded at Binance."""
+The data is CC BY-NC-SA 4.0, with extra terms (version of December 21, 2026): non-commercial
+research and trading with your own money are allowed, hosting the files for others is not. Credit
+Binance Vision when you publish results. Nothing is ever traded at Binance."""
 
 from __future__ import annotations
 

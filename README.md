@@ -93,8 +93,7 @@ The score depends strongly on which encoder the model uses. I trained two:
 I do not know why B2 scores lower. The cause may be the extra coins, the older data, less training for each coin, or luck.
 I started training a third encoder, B3, to find out if B1 was a lucky result. It is half finished.
 
-The trained encoders are not in this repo, because they learned from Binance data and Binance does not allow sharing such
-models. You need to train your own, so your scores will be different.
+The trained encoders are not in this repo. You need to train your own, so your scores will be different.
 
 ## What still needs to be done
 
@@ -146,6 +145,13 @@ uv run python -m worldmodel score        # train the other parts and show the sc
 ```
 
 I have only used this with my own data, so you may run into problems.
+
+## Data credit
+
+The prices behind the world model's results come from [Binance Vision](https://data.binance.vision/), under the
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license and
+[Binance's own terms](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md). I turned them into
+scores and averages. The price files are not in this repo. Binance has no part in this project and does not endorse it.
 
 ## Other code in this repo
 
