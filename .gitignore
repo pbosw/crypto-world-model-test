@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+var/
+config/local.toml
+.env
+.env.*
+*.sqlite
+attempts.lock
+*.sqlite-wal
+*.sqlite-shm
+*.safetensors
+*.parquet

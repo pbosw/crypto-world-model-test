@@ -1,0 +1,256 @@
+# What was measured before. Read it with:  uv run python -m lab tried [words]
+# Whether an idea helped is not written here: lab/tried.py works it out from the scores.
+# A source in var/ or research/ is not in this repository.
+
+[[bench]]
+title = "Ideas to improve the GRU, round 1"
+date = 2026-12-29
+periods = ["2016 to 2019", "2019 to 2023"]
+base = "gru"
+base_scores = [[1.46, 1.46], [1.67, 1.60]]
+source = "var/gru2"
+ideas = [
+    { name = "learn from 60 coins, not 20", scores = [[1.46, 1.46], [1.52, 1.48]] },
+    { name = "also learn the order of the coins, with 60 coins", scores = [[1.39, 1.40], [1.56, 1.54]] },
+    { name = "also learn how much coins will swing", scores = [[1.41, 1.42], [1.60, 1.58]] },
+    { name = "leave other coins while they lose to Bitcoin", scores = [[1.49, 1.48], [1.45, 1.44]] },
+    { name = "less Bitcoin in its trend half while Bitcoin swings a lot (trend_calm)", scores = [[1.60, 1.59], [1.75, 1.69]], note = "This is models/gru_calm.py. It was found in an earlier search over the same years, and seen on 2024 to 2026 then, so it is no fresh test: only new days are." },
+    { name = "only the calmer half of the coins", scores = [[1.46, 1.47], [1.67, 1.64]] },
+    { name = "less of everything in wild times", scores = [[1.60, 1.59], [1.62, 1.57]] },
+    { name = "five more inputs, such as gains against Bitcoin", scores = [[1.47, 1.49], [1.51, 1.51]] },
+    { name = "the average of networks with different lessons", scores = [[1.42], [1.58]] },
+]
+
+[[bench]]
+title = "Ideas to improve the GRU, round 2: other networks and techniques"
+date = 2026-12-29
+periods = ["2016 to 2019", "2019 to 2023"]
+base = "gru_calm"
+base_scores = [[1.60, 1.59], [1.75, 1.69]]
+source = "var/gru2"
+ideas = [
+    { name = "a network that weighs its inputs, then an LSTM (VLSTM, arXiv 2603.01820)", scores = [[1.51, 1.49], [1.64, 1.61]] },
+    { name = "a plain LSTM", scores = [[1.58, 1.53], [1.66, 1.65]] },
+    { name = "the GRU and the VLSTM together", scores = [[1.54, 1.55], [1.68, 1.62]] },
+    { name = "lessons with a random half of the coins", scores = [[1.61, 1.62], [1.56, 1.57]] },
+    { name = "swings measured from hourly prices", scores = [[1.59, 1.59], [1.74, 1.68]] },
+    { name = "a third of the account in the Donchian ensemble", scores = [[1.66, 1.69], [1.69, 1.64]] },
+]
+
+[[bench]]
+title = "A world model: first learn to forecast, then what to hold (arXiv 2612.41421)"
+date = 2026-12-29
+periods = ["2016 to 2019", "2019 to 2023"]
+base = "gru"
+base_scores = [[1.46, 1.46, 1.43, 1.44], [1.67, 1.60, 1.58, 1.67]]
+source = "research/world: protocol.py has the rules, written before the scores"
+ideas = [
+    { name = "world: forecasts 7 days of 60 coins, then a small head learns what to hold", scores = [[1.44, 1.44, 1.45, 1.45], [1.60, 1.64, 1.65, 1.65]], note = "It was a daily model of the lab until 2026-12-30. As good as gru, not better. With trend_calm: 1.57 and 1.71 on average, gru_calm 1.59 and 1.71." },
+    { name = "the same head on a world that was never taught", scores = [[1.37, 1.35, 1.36, 1.38], [1.68, 1.66, 1.66, 1.64]], note = "So what the world learned helped only in 2016 to 2019." },
+    { name = "the same head without a world", scores = [[1.38, 1.39, 1.37, 1.38], [1.64, 1.65, 1.66, 1.64]] },
+    { name = "the same head on a world that learned only the gain of the week", scores = [[1.43, 1.42, 1.40, 1.40], [1.58, 1.54, 1.52, 1.52]] },
+    { name = "world that also sees 24 hourly candles of each day, as 16 principal numbers", scores = [[1.44], [1.27]], note = "One start: it could not pass any more. Not a mistake in the code: with the hours blanked out it scores 1.61." },
+    { name = "world that also sees 24 hourly candles of each day, through a small LeJEPA encoder", scores = [[1.41], [1.49]], note = "One start: it could not pass any more." },
+]
+
+[[study]]
+question = "Does forecasting give a cleaner lesson than the Sharpe ratio, as arXiv 2612.41421 says?"
+date = 2026-12-29
+answer = "Only at the start of the training. At its end the two are about equal here, so there is little to gain."
+facts = [
+    "Signal to noise of the gradient at the end, gru / world: 0.96/0.80 (days until 2017), 0.43/0.47 (2019), 0.27/0.39 (2021), 0.26/0.41 (2023).",
+    "At the start: 1.1 to 2.1 for gru, 7 to 9 for the world. Two networks for each year, which differ much.",
+]
+source = "research/world/snr.py"
+
+[[study]]
+question = "Which idea for the GRU should be tried first when there are new days?"
+date = 2026-12-29
+answer = "The same days cut at four different hours, from free hourly prices: four times the lessons after 2017."
+facts = [
+    "Without trend_calm it led gru by 0.04 in 2019 to 2023 (1.65 to 1.68 against 1.58 to 1.67, four random starts). 0.05 was needed to rule out luck.",
+    "It depended less on the random start.",
+]
+source = "var/gru2, var/market/hourly"
+
+[[study]]
+question = "Does the network of the GRU matter?"
+date = 2026-12-29
+answer = "Hardly: networks of all lessons trade almost the same (daily gains correlate 0.97). The rules around it matter more."
+facts = [
+    "The half of the network alone, 2019 to 2023: Sharpe 1.60, and 1.23 without a network. In 2016 to 2019 it added nothing: 0.97 against 1.04.",
+    "In the engine of the lab, 2019 to 2023: gru_calm 1.74 (worst fall 38%), gru 1.65 (46%), trend 1.39 (59%).",
+]
+source = "var/gru2/lab23.py"
+
+[[study]]
+question = "Do links between coins (attention, GAT, CryptoGAT) help?"
+date = 2026-12-29
+answer = "No. cryptogat beat trend until 2023, and lost to it in 2024 to 2026: Sharpe 0.70 against 0.75, and 0.82 without links."
+facts = [
+    "What linked coins did says nothing about where a coin goes next, for four kinds of links. A planted effect was found.",
+    "Networks rank the coins as well without attention as with it, for 1 and for 7 days.",
+    "Links do say a little about how wildly a coin will swing, but even perfect knowledge of that made the account worse.",
+    "The GRU ranks coins well (0.10 to 0.15), but in 2024 to 2026 its best fifth earned 0.27% a week while trend was on, and Bitcoin 0.84%.",
+]
+source = "var/cgat"
+
+[[study]]
+question = "How was the GRU chosen, and how far can it be trusted?"
+date = 2026-12-28
+answer = "It beats trend by a little: a chance of 70% to 80% that the lead is real. Much of its gain comes from staying out while Bitcoin falls."
+facts = [
+    "Everything was chosen on trades until 2023. 2024 to 2026 was opened once for version 1, which equalled trend there.",
+    "Version 2 (half trend, wider band) was tested once on 2016 to 2019: Sharpe 1.55, trend 1.43, holding Bitcoin 1.48.",
+    "Helped: learning positions after costs, only the 20 most traded coins, Bitcoin's trend as an input, cash below its averages, Kraken since 2013, ten networks.",
+    "Did not help: more inputs, a larger network, very few coins (3 to 5 did worse than 10 to 30).",
+    "The higher fees of Binance.US from 2027-01-15 are left out, as the owner decided.",
+    "All years are used now: a next change can only be judged on new days, so with the paper bot.",
+]
+source = "var/gru, attempts 17 and 19"
+
+[[study]]
+question = "Is there a better rule for perps than perp-momentum: funding carry, fewer shorts, spot, machine learning?"
+date = 2026-12-29
+answer = "None that is clearly better, so it stays long and short, with the halt at 40% instead of 15%."
+facts = [
+    "BTC and ETH until 2023, 10 and 15 bp a side, funding by Coinbase's formula on Binance's premium: Sharpe in 2018-19, 2020-21, 2022-23.",
+    "Long and short 0.63, 1.96, 0.92. Long only 0.16, 2.41, 1.00: it lost 12.8% in 2018 and 6.7% in 2022, when the shorts earned.",
+    "Shorts only below the average of 200 days: 0.48, 1.98, 0.90, and better for 6 of 15 other coins.",
+    "Longs in spot at 20 bp, shorts in perps: 0.59, 2.14, 0.80.",
+    "Carry (spot long, perp short) with that funding: 6.4% a year in 2020-21, -6.2% in 2022-23. Only while funding is high: 7.2% and 0.3%, Treasury bills 0.2% and 3.6%.",
+    "Small models that may go short, taught each year on 20 coins, 3 starts, 2020-21 and 2022-23: linear 0.43 to 0.86 and -0.40 to 0.11, network 0.54 to 0.70 and -0.43 to -0.11, with funding as an input 0.65 to 0.78 and -0.39 to -0.26, ridge -0.11 and 0.05.",
+    "Long and short fell 27% at worst since 2018. A halt at 15% would have ended it in September 2019, 40% is 1.3 times that fall, rounded up.",
+    "Not known: the real funding of Coinbase, of which no history was found. These years were used for other models too, so only new days can prove more.",
+]
+source = "a script outside the project, not one of the attempts of the lab"
+
+[[study]]
+question = "Can the GRU trade perps, and does it help if it may go short?"
+date = 2026-12-29
+answer = "It can, long only, but it is not clearly better than the simple rules for perps. Going short made it worse with Bitcoin and Ether."
+facts = [
+    "2020 to 2023, two random starts, six networks, funding by Coinbase's formula on Binance's premium, 10 and 15 bp a side, taught again every 182 days on days before.",
+    "Bitcoin and Ether, the whole gru: Sharpe 1.75 and 1.74 in spot at 20 bp, 1.61 and 1.64 in perps, 1.41 and 1.41 if it may go short. Worst fall in perps 39%.",
+    "Its network alone, without the half that follows Bitcoin: 1.66 and 1.73 in perps, worst fall 19%, -11% and -12% in 2022. If it may go short 1.15 and 1.28.",
+    "The rules on the same days: long only 1.76 (worst fall 14%), long and short 1.46 (16%, and +8% in 2022).",
+    "It hardly went short: 2% of the account on average with Bitcoin and Ether.",
+    "All 20 coins with a perp at Coinbase today, the whole gru in perps: 1.70 and 1.66, worst fall 46%. These coins survived, which flatters it.",
+    "The GRU was designed on these years, so only new days can prove more.",
+]
+source = "a script outside the project, not one of the attempts of the lab"
+
+[[study]]
+question = "Which GRU suits perps: longs of the network with shorts of the rule, other lessons, neutral to Bitcoin?"
+date = 2026-12-29
+answer = "Longs of the GRU with small shorts of perp-momentum, on 20 coins, averaged over 3 days. It leads the rule of the bot a little, which can be luck. With Bitcoin and Ether alone it is no better."
+facts = [
+    "19 versions, the plain rule among them, chosen on 2018 to 2021, seen once in 2022 and 2023. Costs 10 and 15 bp a side, funding, no leverage, swings of at most 20% a year.",
+    "The best (S4): longs as the GRU wants while Bitcoin is above its averages, shorts of coins that fell in 28 days at 0.43 of their size, the wanted positions averaged over 3 days.",
+    "The 20 most traded coins of each time with a Binance perp, dead ones too, 2020 to 2023, two random starts: Sharpe 1.65 and 1.59, worst fall 14% (the first start), above 0 in 2022. perp-momentum with Bitcoin and Ether 1.46, worst fall 16%. The lead is real in 66% of the bootstraps.",
+    "Only with coins that still exist it looked far better in 2022 and 2023 than the rule on the same coins, 1.29 against 0.56: do not trust such a list.",
+    "Bitcoin and Ether alone: 1.46 and 1.39 in 2020 to 2023, and in 2022 and 2023 not above the rule (0.64 against 0.88).",
+    "The network adds something with many coins: the same without it 1.16. With Bitcoin and Ether it does not: 1.56 without it.",
+    "Did not help: a lesson neutral to Bitcoin (0.30 in 2018 to 2021), ranking the coins and going long the best and short the worst (0.11), a network that learns when to differ from the rule (0.76 and 0.87), a trailing stop.",
+    "Why the network's own shorts failed: in 2020 and 2021 coins rose 44 bp a day after it said short, and 67 bp after long.",
+    "The GRU was designed on these years, so only new days can prove more.",
+]
+source = "var/perps, not one of the attempts of the lab"
+
+[[study]]
+question = "Do other lessons, a mix with the rule or a cheaper exchange improve the GRU for perps?"
+date = 2026-12-29
+answer = "Only the mix: half S4 of the study above, half perp-momentum. It scores about the same as S4 but depends least on the random start and falls least."
+facts = [
+    "The 20 most traded coins of each time, dead ones too. Chosen on 2018 to 2021 with two random starts, then 2020 to 2023 with four. perp-momentum with Bitcoin and Ether: 1.28 and 1.46, worst fall 16% in 2020 to 2023.",
+    "S4 alone: 1.40 on the years to choose from, 1.54 to 1.65 in 2020 to 2023, worst fall 13% to 15%, above the rule in 63% of the bootstraps.",
+    "Half S4, half perp-momentum: 1.40, 1.62 to 1.67, worst fall 12% to 13%, 82%. In 2022 and 2023 1.22 to 1.33, the rule 0.91.",
+    "Lessons with the same days cut at four hours: 1.03, clearly worse. So for perps this is not the first idea to try with new days.",
+    "Funding and the costs of perps in the lesson: 1.39, no difference. The networks of all three lessons together: 1.32.",
+    "The exchange matters little, because S4 trades 8 times the account a year and the rule 21 times: with the costs measured at Coinbase 0.6 and 0.8 points a year more than with 10 and 15 bp, with the fee of Kraken 0.3 to 1.1 and 1.5 to 2.7.",
+    "2026-12-30, a side: Coinbase asks at least $0.15 a contract, so AVAX, DOT and SHIB cost 36 to 81 bp with the spread, most others 6 to 16. Kraken US asks $0.0113 a contract, but shows its prices to no program that we found.",
+    "23 versions were scored in both studies, and the GRU was designed on these years, so only new days can prove more.",
+]
+source = "var/perps, not one of the attempts of the lab"
+
+[[study]]
+question = "Does the mix of the GRU and perp-momentum hold in years that did not choose it, and with other settings?"
+date = 2026-12-30
+answer = "Yes, but the lead is small, and it earns less than perp-momentum when everything rises. Only new days can say more: `lab perps`."
+facts = [
+    "2016 and 2017, prices of Kraken, 3 to 5 coins, no funding, four random starts: Sharpe 3.25 to 3.33, perp-momentum 3.02. It earned 46% to 48% a year, perp-momentum 76%, and fell 8% at worst, not 13%.",
+    "In 2016 alone perp-momentum was better, 3.01 against 2.81 to 2.83. The lab chose parts of the network on 2016 to 2019, so these years are fresh for the mix but not for the network.",
+    "2018 to 2023 with one setting changed at a time (size of the shorts, days in the average, part of the GRU, days of the rule): 1.27 to 1.45. As it is 1.39 and 1.38, perp-momentum alone 1.16.",
+    "Three quarters GRU looked better than half (1.45 and 1.43), but that was seen afterwards. The owner chose it on 2026-12-30 for the forecasts of `lab perps`, which keep half as well, to compare.",
+]
+source = "var/perps, not one of the attempts of the lab"
+
+[[study]]
+question = "Why GAT and not FGAT, and does the CryptoGAT paper hold up?"
+date = 2026-12-26
+answer = "Without future prices GAT keeps its Sharpe ratio on the paper's 200 test days (2.2), and FGAT does not (1.0, between -0.1 and 1.7)."
+facts = [
+    "The code of the authors sees future prices. With them: GAT 2.3, FGAT 2.4 (0.5 to 3.6, by seed). Holding all coins gave 0.36.",
+    "Every version lost half to two thirds in the 200 days before the test, and the paper only used coins that survived.",
+    "In the lab at Binance.US, GAT lost everything: attempt 7.",
+]
+
+[[study]]
+question = "Why does donchian earn less than its paper (9.7% against 12.9% a year)?"
+date = 2026-12-27
+answer = "Because other coins are among the 20, not because of a mistake in the rules. That explains a third of the gap."
+facts = [
+    "Not the cause: our code (a second version gives 9.9%), the rules for one coin, costs, the 20% band, the age limit.",
+    "By the volume of CoinMarketCap, Tron (+103% in 2024) is in the 20, and WETH counts Ether double: 10.3%, and 10.7% with WETH.",
+    "The volume of all exchanges together, bought only at Binance.US, earns nothing extra: 7.3% against 7.5%.",
+    "The rest needs one month of CoinMarketCap at $79. Not worth it: since March 2025 the strategy makes about 0% with either data.",
+]
+source = "var/market/volumes"
+
+[[study]]
+question = "Does the exact model of arXiv 2612.41421 earn anything on 15-minute trades in 5 coins of 2023?"
+date = 2026-12-29
+answer = "Before costs a little, after a fee of 0.01% a side far too little. June only: July to December were not scored."
+facts = [
+    "Sharpe ratio in June before fees / with 0.01% a side: world 4.4/-13.1, ranking 2.8/-14.3, both -4.7/-13.2, supervised 3.9/-24.5. Two of three random starts, one for supervised.",
+    "In the same June: trend 3.82, gru 0.43, calm gru 0.44.",
+    "Longer lessons learn the training days by heart: a Sharpe ratio above 57 there.",
+]
+source = "research/wm, june.log"
+
+[[study]]
+question = "Do longer holding times save the 15-minute signal in 5 coins?"
+date = 2026-12-29
+answer = "Not shown. The signal at 15 minutes is real but about 0.002% a side; at 4 and 8 hours it may be lasting drift. Four coins and three months are too little to tell."
+facts = [
+    "April to June 2023 before costs, Sharpe ratio, with the features many days late in brackets: 15 minutes 4.6 (-1.6 to 1.0), 4 hours 1.9 (-0.3 to 1.0), 8 hours 1.6 (0.1 to 0.6).",
+    "The best after the spread and 0.01% a side is 0.3. The forecast of the world is no better than the last view.",
+    "Learned holding, 12 settings: the best has 0.5, 1.1 and 0.1 in the three months with 0.01% a side, and -1.1, 0.0 and -1.4 with 0.02%.",
+]
+source = "research/wm: horizon.py and holdwalk.py"
+
+[[study]]
+question = "Does the model of arXiv 2612.41421 beat trend and gru on 44 coins, held for hours?"
+date = 2026-12-30
+answer = "On 2022, the year its settings were chosen on, yes. On 2023 the first version failed; the better versions after it were not tested there. So not shown."
+facts = [
+    "Sharpe ratio after spread, funding and a fee of 0.02% a side, hedged with bitcoin, first / second half of 2022: the best version 2.73/2.97, trend -2.14/-2.57, gru -1.56/-2.38, calm gru -1.36/-2.24. With 0.05% a side it loses: -0.79/-1.63.",
+    "January to September 2023, the first version (look 1): -0.07 with 0.02%, 0.87 with 0.01%; trend 1.76, gru 1.15, calm gru 1.11. October to December 2023 is unopened.",
+    "The best version learns its head from the 44 traded coins from 2021 on. With 2019 and 2020 added it averages -0.4, with up to 100 coins 1.9, with twice the steps 0.3, with slow inputs (funding, longer moves) 1.4.",
+    "An encoder that learned from 161 coins since 2019, with the same number of steps: 1.45/-1.69. So the result hangs on the encoder, or on its random start: not known which.",
+    "Costs in units of the market's swing (adapt) make no difference: 2.77 on average without, 2.85 with.",
+    "The first half of 2022 is not clean: the encoder and the whitening of its views used January 2021 to June 2022, without gains. How much this helped was not measured. The second half is clean.",
+]
+source = "research/wm/tries.py (every try), research/wide"
+
+[[study]]
+question = "Where does the 44-coin model win and lose?"
+date = 2026-12-30
+answer = "Costs take about 60% of the gain, much of it for small changes of a position. A look back at 2022 only, no version was trained for it."
+facts = [
+    "Of the gain before costs: the coins' spread 25%/20%, their fee of 0.02% 25%/27%, the hedge's fee 10%/13%, funding about 0 (first/second half of 2022).",
+    "Shorts made 83%/74% of the gain. Without its best 5 coins the Sharpe ratio is 1.09/0.73. One window later the Sharpe ratio before costs falls from 6.7 to 4.8 and from 7.8 to 7.4.",
+    "Holding until the wish is 2 middle positions away: 3.74/3.70 instead of 2.73/2.99 with 0.02%, 1.01/-0.11 instead of -0.79/-1.62 with 0.05%. Better in all six cases (three versions, two halves).",
+    "The paper's smallest position (sizes below their root mean square become 0) is worse in five of six.",
+]
+source = "research/wide: weak.py, weak2.py, weak3.py"

@@ -1,0 +1,8 @@
+{"ask_price":"100001","ask_quantity":"100","bid_price":"99999","bid_quantity":"100","instrument_id":"BTC-USD.PERP.COINBASE","origin":"FIXTURE","ts_available":1798765200050000000,"ts_event":1798765200000000000,"type":"quote"}
+{"instrument_id":"BTC-USD.PERP.COINBASE","mark_price":"100000","origin":"FIXTURE","rate":"0.0001","ts_available":1798765200050000000,"ts_event":1798765200000000000,"type":"funding"}
+{"ask_price":"101001","ask_quantity":"100","bid_price":"100999","bid_quantity":"100","instrument_id":"BTC-USD.PERP.COINBASE","origin":"FIXTURE","ts_available":1798768800050000000,"ts_event":1798768800000000000,"type":"quote"}
+{"instrument_id":"BTC-USD.PERP.COINBASE","mark_price":"101000","origin":"FIXTURE","rate":"-0.0002","ts_available":1798768800050000000,"ts_event":1798768800000000000,"type":"funding"}
+{"ask_price":"99001","ask_quantity":"100","bid_price":"98999","bid_quantity":"100","instrument_id":"BTC-USD.PERP.COINBASE","origin":"FIXTURE","ts_available":1798772400050000000,"ts_event":1798772400000000000,"type":"quote"}
+{"instrument_id":"BTC-USD.PERP.COINBASE","mark_price":"99000","origin":"FIXTURE","rate":"0","ts_available":1798772400050000000,"ts_event":1798772400000000000,"type":"funding"}
+{"ask_price":"80001","ask_quantity":"100","bid_price":"79999","bid_quantity":"100","instrument_id":"BTC-USD.PERP.COINBASE","origin":"FIXTURE","ts_available":1798776000050000000,"ts_event":1798776000000000000,"type":"quote"}
+{"instrument_id":"BTC-USD.PERP.COINBASE","mark_price":"80000","origin":"FIXTURE","rate":"0.0003","ts_available":1798776000050000000,"ts_event":1798776000000000000,"type":"funding"}

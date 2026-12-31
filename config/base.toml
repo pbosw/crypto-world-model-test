@@ -1,0 +1,69 @@
+# Defaults for every mode. Decimals are strings. Secrets never go in configuration files.
+mode = "PAPER_SIM"
+
+[account]
+account_id = "paper-main"
+initial_cash_usd = "10000"
+
+[paths]
+state_dir = "/var/lib/crypto-world-model-test"
+market_data_dir = "/var/lib/crypto-world-model-test/market"
+control_socket = "/run/crypto-world-model-test/control.sock"
+
+[risk]
+max_spot_gross_leverage = "1"
+max_perp_gross_leverage = "2"
+max_daily_loss = "0.02"
+max_total_drawdown = "0.15"
+allow_equity_short = false
+max_order_notional_usd = "2500"
+max_instrument_weight = "0.50"
+max_orders_per_minute = 10
+max_open_orders = 20
+max_price_deviation = "0.02"
+max_quote_age_ns = 10_000_000_000
+max_bar_age_ns = 150_000_000_000
+max_clock_drift_ns = 500_000_000
+
+[strategy]
+strategy_id = "baseline-momentum"
+instruments = ["BTC-USD.SPOT.KRAKEN", "ETH-USD.SPOT.KRAKEN"]
+bar_interval_minutes = 1440
+decision_interval_minutes = 1440
+lookback_bars = 28
+target_annual_volatility = "0.20"
+max_weight_per_instrument = "0.50"
+rebalance_threshold = "0.10"
+order_style = "LIMIT_THEN_MARKET"
+limit_rest_minutes = 60
+
+[simulator]
+root_seed = 20261224
+latency_ms_min = 50
+latency_ms_max = 400
+slippage_bps = "2"
+max_volume_participation = "0.05"
+reject_probability = 0.002
+disconnect_probability_per_hour = 0.01
+
+# Lowest-volume tier. Do not lower these values without a dated source.
+[fees."KRAKEN.SPOT"]
+maker_bps = "40"
+taker_bps = "80"
+source_url = "https://www.kraken.com/pro/fees"
+retrieved_on = "2026-12-24"
+
+# From the press release of April 22, 2026: no volume tiers. BNB can differ.
+[fees."BINANCEUS.SPOT"]
+maker_bps = "0"
+taker_bps = "2"
+source_url = "https://www.businesswire.com/news/home/20260422787826/en/Binance.US-Slashes-Spot-Trading-Fees-to-Near-Zero-for-All-Users"
+retrieved_on = "2026-12-26"
+
+# Not confirmed: Coinbase's fee page could not be read. Check it before a run. A minimum of $0.15
+# for each contract is added in code.
+[fees."COINBASE.PERP"]
+maker_bps = "10"
+taker_bps = "10"
+source_url = "https://www.coinbase.com/advanced-fees"
+retrieved_on = "2026-12-25"

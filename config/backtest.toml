@@ -1,0 +1,6 @@
+mode = "BACKTEST"
+
+[paths]
+state_dir = "var/backtest"
+market_data_dir = "var/market"
+control_socket = "var/backtest/control.sock"

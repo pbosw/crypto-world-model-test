@@ -1,0 +1,14 @@
+[Unit]
+Description=One forecast a day of the GRU for perps, without orders
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/projects/crypto-world-model-test
+Environment=PYTHON=%h/projects/crypto-world-model-test/.venv/bin/python
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1 POLARS_MAX_THREADS=2
+# Never the graphics card: another model may be learning on it.
+Environment=CUDA_VISIBLE_DEVICES=
+ExecStart=/bin/bash %h/projects/crypto-world-model-test/deploy/perp-forecast/run.sh
+SuccessExitStatus=75
+TimeoutStartSec=2h
+Nice=15

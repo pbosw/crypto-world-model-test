@@ -1,0 +1,9 @@
+[Unit]
+Description=Run the crypto-world-model-test backup of the perp account every day at 00:35 UTC
+
+[Timer]
+OnCalendar=*-*-* 00:35:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

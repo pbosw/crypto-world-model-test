@@ -1,0 +1,9 @@
+[Unit]
+Description=Looks every three hours if the forecast for perps of the day is there
+
+[Timer]
+OnCalendar=*-*-* 02/3:20:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

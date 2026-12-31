@@ -1,0 +1,51 @@
+[project]
+name = "crypto-world-model-test"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "httpx>=0.29.0",
+    "msgspec>=0.23.0",
+    "numpy>=2.5.0",
+    "polars>=2.2.0",
+    "torch>=2.14.0",
+    "websockets>=17.4",
+    "zstandard>=0.23.0",
+]
+
+[project.scripts]
+sq = "bot.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["bot"]
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.178.0",
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"
+pythonpath = ["."]  # for lab/, which is not a package
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "RUF", "SIM", "UP"]
+
+[tool.mypy]
+exclude = ["^var/"]
+python_version = "3.12"
+strict = true

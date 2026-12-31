@@ -1,0 +1,18 @@
+# Fast settings for tests only. It trades often on purpose and its results mean nothing.
+mode = "PAPER_SIM"
+
+[account]
+account_id = "paper-smoke"
+
+[paths]
+state_dir = "var/smoke"
+market_data_dir = "var/smoke/market"
+control_socket = "var/smoke/control.sock"
+
+[strategy]
+strategy_id = "buy-and-hold"
+bar_interval_minutes = 1
+decision_interval_minutes = 1
+lookback_bars = 2
+rebalance_threshold = "0"
+limit_rest_minutes = 1

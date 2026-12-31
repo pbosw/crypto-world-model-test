@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14161b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bot Test">
+<link rel="manifest" href="/app.webmanifest"><link rel="apple-touch-icon" href="/icon.png"><link rel="icon" href="/icon.png">
+<link rel="preload" href="/font.woff2" as="font" type="font/woff2" crossorigin>
+<title>Bot Test</title>
+<style>
+@font-face { font-family: "Host Grotesk"; src: url("/font.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
+@property --open { syntax: "<number>"; inherits: true; initial-value: 0; }
+/* Calm ink on paper. Green and red are only for gain and loss. Amber is only for "now": the owl's eyes, and the time until it decides. */
+:root {
+  color-scheme: light dark;
+  --page: #fff; --frame: #f3f4f6; --ink: #15171c; --soft: #5f6572; --line: #e9ebef; --axis: #c4c9d2; --other: #8a91a1; --wash: #f1f2f5; --press: #15171c; --onPress: #fff; --chip: #fff;
+  --one: #2563eb; --good: #08784a; --bad: #cb2738; --now: #f0a010; --owl: #15171c; --lift: 0 1px 2px rgb(20 24 34 / .06), 0 8px 24px -12px rgb(20 24 34 / .14);
+  --out: cubic-bezier(.23, 1, .32, 1); --move: cubic-bezier(.65, 0, .2, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #14161b; --frame: #0c0d10; --ink: #eceef2; --soft: #989eac; --line: #23262e; --axis: #474d5b; --other: #6d7484; --wash: #1f222a; --press: #eceef2; --onPress: #14161b; --chip: #30343f;
+    --one: #7aa5ff; --good: #2fc088; --bad: #f7646f; --now: #ffb52e; --owl: #dfe2e9; --lift: 0 0 0 1px var(--line);
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+::selection { background: color-mix(in srgb, var(--now) 40%, transparent); }
+html { scrollbar-color: var(--axis) transparent; } main { scroll-margin-top: 100vh; } /* the address names a page, and the browser would scroll to it */
+body {
+  margin: 0 auto; max-width: 40rem; background: var(--page); color: var(--ink);
+  font: 1rem/1.4 "Host Grotesk", system-ui, -apple-system, sans-serif; overflow-wrap: break-word; -webkit-font-smoothing: antialiased;
+  padding: 0 20px calc(env(safe-area-inset-bottom) + 92px);
+}
+h1 { font-size: 1.5rem; font-weight: 600; margin: 0; letter-spacing: -.015em; } h2 { font-size: 1.0625rem; font-weight: 600; margin: 36px 0 6px; letter-spacing: -.005em; } p { margin: 0; text-wrap: pretty; } b { font-weight: 500; }
+button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; } button:disabled { cursor: default; }
+.soft { color: var(--soft); font-size: .875rem; } [hidden] { display: none !important; } .up { color: var(--good); } .down { color: var(--bad); }
+.row { display: flex; justify-content: space-between; gap: 12px; align-items: center; } .pad { padding: 20px 0; }
+.balance, .change, .list td, .asset .sum, .pick .rate, .versus td, .until b, .live, .tip { font-variant-numeric: tabular-nums; }
+.desk, .brand { display: none; }
+#lost { background: var(--bad); color: #fff; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; }
+:focus-visible { outline: 2px solid var(--one); outline-offset: 2px; }
+
+/* The owl is awake while the bot runs. */
+.owl { --open: 0; display: block; flex: none; width: 32px; height: 32px; transition: --open .32s var(--out); } .owl.awake { --open: 1; }
+.eye { transform-box: fill-box; transform-origin: center; transform: scaleY(var(--open)); } .lid { opacity: calc(1 - var(--open) * 1.6); }
+
+header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; min-height: calc(env(safe-area-inset-top) + 60px); margin: 0 -20px; padding: env(safe-area-inset-top) 20px 0; background: var(--page); }
+h1 { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1099.98px) { h1 { font-size: 1.375rem; } #headOwl + h1 { font-size: 1.25rem; } } @media (max-width: 359px) { #headOwl { display: none; } #headOwl + h1 { font-size: 1.0625rem; } }
+#back { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: 0 -6px 0 -14px; border: 0; background: none; } #back svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pill { display: flex; align-items: center; gap: 8px; flex: none; min-height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: var(--wash); font-size: .875rem; font-weight: 500; } .pill.down { color: var(--bad); }
+.pill:disabled { background: none; padding-right: 0; color: var(--soft); opacity: 1; } .pill:disabled::after { display: none; } .pill > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #runPill { max-width: 58vw; }
+.pill::after { content: ""; flex: none; width: 6px; height: 6px; margin-top: -3px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+
+nav { position: fixed; inset: auto 0 0; z-index: 3; display: flex; justify-content: center; padding: 0 12px env(safe-area-inset-bottom); background: color-mix(in srgb, var(--page) 86%, transparent); backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); border-top: 1px solid var(--line); }
+nav .set { display: flex; flex: 1; max-width: 30rem; } nav button { display: grid; justify-items: center; align-content: center; gap: 3px; flex: 1; height: 62px; border: 0; background: none; color: var(--soft); font-size: .75rem; font-weight: 500; transition: color .2s; }
+nav button[aria-current] { color: var(--ink); } nav svg.icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--out); } nav button[aria-current] svg.icon { transform: translateY(-1px); } nav button:active svg.icon { transform: scale(.88); }
+
+/* A choice between a few things. The mark behind it moves to what is chosen. */
+.slide { position: relative; isolation: isolate; } .slide::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; clip-path: inset(var(--t, 0) var(--r, 100%) var(--b, 0) var(--l, 0) round var(--round, 10px)); }
+.slide.moves::before { transition: clip-path .28s var(--out); }
+.ranges { display: flex; margin-top: 12px; padding: 3px; border-radius: 13px; background: var(--wash); } .ranges::before { background: var(--chip); } .ranges { --round: 10px; }
+.ranges button { flex: 1; min-height: 38px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--soft); font-size: .875rem; font-weight: 500; transition: color .2s; } .ranges button[aria-pressed="true"] { color: var(--ink); }
+.tabs { display: flex; margin-top: 28px; border-bottom: 1px solid var(--line); --round: 1px; } .tabs::before { background: var(--ink); bottom: -1px; clip-path: inset(calc(100% - 2px) var(--r, 100%) 0 var(--l, 0) round 1px); }
+.tabs button { flex: 1; min-height: 46px; padding: 0; border: 0; background: none; color: var(--soft); font-size: .9375rem; font-weight: 500; white-space: nowrap; transition: color .2s; } .tabs button[aria-selected="true"] { color: var(--ink); }
+
+.balance { display: flex; font-size: 2.75rem; font-weight: 500; line-height: 1.12; letter-spacing: -.035em; white-space: nowrap; } .balance .cents { color: var(--soft); }
+.balance > * { flex: none; } .balance.long { font-size: 2rem; } .digit { display: inline-block; font-variant-numeric: tabular-nums; height: 1.12em; overflow: hidden; } .digit > span { display: block; transition: transform .6s var(--out); } .digit i { display: block; height: 1.12em; font-style: normal; } .still .digit > span { transition: none; }
+.change { min-height: 1.5em; margin-top: 4px; font-weight: 500; } .change .soft { margin-left: 8px; font-weight: 400; }
+.chart { position: relative; margin: 12px -20px 0; } svg.plotted { display: block; width: 100%; overflow: visible; touch-action: pan-y; } svg.plotted text { fill: var(--soft); font-size: 12px; } svg.plotted text.tag { fill: var(--page); font-weight: 600; }
+.pulse { transform-box: fill-box; transform-origin: center; animation: pulse 2.4s var(--out) infinite; } @keyframes pulse { from { transform: scale(1); opacity: .5; } 70%, to { transform: scale(3.4); opacity: 0; } }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 4px; font-size: .8125rem; color: var(--soft); } .legend span::before { content: ""; display: inline-block; width: 12px; height: 3px; border-radius: 2px; background: var(--c); vertical-align: middle; margin-right: 7px; }
+#botChart:empty::before { content: ""; position: absolute; left: 0; right: 78px; top: 30%; height: 3px; background: radial-gradient(circle, var(--axis) 1.2px, transparent 1.5px) 0 0 / 10px 3px; animation: breathe 1.1s ease-in-out infinite alternate; }
+.tip { position: absolute; top: 0; pointer-events: none; background: var(--ink); color: var(--page); border-radius: 10px; padding: 7px 11px; font-size: .8125rem; white-space: nowrap; box-shadow: var(--lift); z-index: 1; } .tip .soft { color: inherit; opacity: .7; font-size: .75rem; } .tip div::before { content: ""; display: inline-block; width: 10px; height: 3px; border-radius: 2px; background: var(--c); vertical-align: middle; margin-right: 7px; }
+
+#perpParts { margin: 4px 0 20px; } #perpNote { margin-top: 20px; } .over { align-items: baseline; margin-top: 32px; } .over h2 { margin: 0; } .over p { text-align: right; } .stance { padding: 18px 0 4px; } .change .first { margin: 0; } .change:has(.first) { margin-bottom: 12px; }
+
+/* The day of the bot: it decides once, and then waits for the next time. */
+.day { margin-top: 24px; } .day .until { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; } .day .until b { font-size: 1.0625rem; font-weight: 600; }
+.track { position: relative; height: 40px; margin: 8px 0 4px; } .track::before { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 4px; border-radius: 2px; background: var(--wash); }
+.track .gone { position: absolute; left: 0; right: 0; bottom: 6px; height: 4px; border-radius: 2px; background: var(--ink); transform-origin: left; transition: clip-path 1s var(--out); }
+.track .at { position: absolute; bottom: -5px; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: var(--under, var(--page)); transition: left 1s var(--out); } .track .at .owl { display: block; width: 28px; height: 28px; }
+.track .deal { position: absolute; bottom: 14px; width: 3px; margin-left: -1.5px; border-radius: 1.5px; background: currentColor; } .day .ends { display: flex; justify-content: space-between; }
+
+/* Coins, as an exchange lists them. */
+.logo { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: contain; } .logo.none { display: grid; place-items: center; background: var(--wash); color: var(--soft); font-size: .6875rem; font-weight: 600; letter-spacing: -.02em; }
+.asset { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 10px 0; } .asset .who { flex: 1; min-width: 0; } .asset .sum { text-align: right; white-space: nowrap; } .asset b, .asset small { display: block; } .asset small { color: var(--soft); font-size: .875rem; } .asset small.up, .asset small .up { color: var(--good); } .asset small.down, .asset small .down { color: var(--bad); }
+.spark { flex: none; width: 60px; height: 28px; } .asset .sum { min-width: 5.5rem; } .asset .beam { flex: none; width: 56px; height: 10px; }
+.parts { display: flex; gap: 2px; height: 10px; margin: 20px 0 6px; } .parts i { min-width: 3px; border-radius: 2px; background: var(--c); } .parts i:first-child { border-radius: 5px 2px 2px 5px; } .parts i:last-child { border-radius: 2px 5px 5px 2px; }
+.live { transition: background-color .7s ease-out; border-radius: 5px; } .live.rose { background: color-mix(in srgb, var(--good) 24%, transparent); transition: none; } .live.fell { background: color-mix(in srgb, var(--bad) 24%, transparent); transition: none; }
+
+.line { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 48px; padding: 10px 0; border-bottom: 1px solid var(--line); } .line:last-child { border-bottom: 0; }
+.line .who { flex: 1; min-width: 0; } .line b, .line small { display: block; } .line small { color: var(--soft); font-size: .875rem; } .line .see { border: 0; padding: 0; background: none; text-align: left; } .line small.down { color: var(--bad); }
+.line .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--axis); } .line .dot.on { background: var(--now); } .line .dot.bad { background: var(--bad); }
+.versus { width: 100%; margin-top: 12px; border-collapse: collapse; } .versus th { padding: 0 0 6px 12px; color: var(--soft); font-size: .8125rem; font-weight: 400; text-align: right; } .versus td { height: 44px; padding-left: 12px; border-top: 1px solid var(--line); text-align: right; font-weight: 500; white-space: nowrap; } .versus :is(th, td):first-child { padding-left: 0; text-align: left; font-weight: 400; color: var(--soft); white-space: normal; } .versus td:last-child { font-weight: 400; }
+
+#cheated { margin-top: 12px; }
+.pick { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 8px 0; border: 0; background: none; text-align: left; } .pick b, .pick small { display: block; } .pick small { color: var(--soft); font-size: .875rem; } .pick .who { flex: 1; min-width: 0; } .pick .rate { flex: none; min-width: 4.6rem; text-align: right; font-weight: 500; } .pick .spark { width: 72px; }
+.railHead { display: flex; justify-content: flex-end; padding: 4px 0; } .rail h2 { margin: 28px 0 4px; }
+#rail.first :is(.pick, h2) { animation: arrive .42s var(--out) backwards; animation-delay: calc(var(--n) * 32ms); } @keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
+.chips { display: flex; align-items: center; gap: 8px; margin: 14px -20px 0; padding: 2px 20px; overflow-x: auto; scrollbar-width: none; } .chips > span { flex: none; color: var(--soft); font-size: .875rem; }
+.chips button { flex: none; min-height: 38px; padding: 0 14px; border: 0; border-radius: 19px; background: var(--wash); font-size: .875rem; font-weight: 500; white-space: nowrap; transition: background-color .2s, color .2s, transform .14s var(--out); } .chips button[aria-pressed="true"] { background: var(--one); color: var(--page); }
+
+label { display: block; font-size: .875rem; color: var(--soft); } .field { margin-top: 18px; }
+.choose, input[type="date"] { width: 100%; min-height: 50px; margin-top: 6px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--page); color: var(--ink); font: inherit; font-weight: 500; transition: border-color .2s; }
+.choose { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; } .choose::after { content: ""; flex: none; width: 7px; height: 7px; margin: -4px 3px 0 0; border: solid var(--soft); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+input[type="date"] { display: block; min-width: 0; -webkit-appearance: none; appearance: none; } input::-webkit-date-and-time-value { text-align: left; } input[aria-invalid="true"] { border-color: var(--bad); }
+.dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; transition: opacity .22s var(--out), transform .22s var(--out); @starting-style { opacity: 0; transform: translateY(-6px); } } #periodSays { margin-top: 10px; text-wrap: balance; } p.wrong { color: var(--bad); }
+button.go, button.plain { min-height: 50px; padding: 0 18px; border: 0; border-radius: 13px; background: var(--wash); font-weight: 600; white-space: nowrap; transition: transform .16s var(--out), background-color .2s, opacity .2s; } button.go { background: var(--press); color: var(--onPress); } button.go.danger { background: var(--bad); color: #fff; } button.plain.danger { color: var(--bad); }
+.wide { display: block; width: 100%; margin-top: 12px; } .pair { display: flex; gap: 10px; margin-top: 10px; } .pair button { flex: 1 1 0; padding: 0 8px; white-space: normal; } .line button.plain { min-height: 40px; }
+button.go:active, button.plain:active, .chips button:active { transform: scale(.97); } button:disabled { opacity: .4; }
+
+#going { margin: 8px 0 24px; } #goingOwl .owl { width: 76px; height: 76px; margin: 20px 0 20px -6px; } #going:not(:has(~ #full[hidden])) #goingOwl { display: none; } .steps { display: flex; gap: 3px; height: 12px; margin: 12px 0 10px; } .steps i { flex: 1; border-radius: 3px; background: var(--wash); transition: background-color .4s; } .steps i.done { background: var(--ink); } .steps i.on { background: var(--now); animation: breathe 1.6s ease-in-out infinite alternate; } @keyframes breathe { to { opacity: .45; } }
+.rest { display: grid; justify-items: start; gap: 6px; padding: 28px 0 0; max-width: 26rem; } .rest .owl { width: 76px; height: 76px; margin: 0 0 12px -6px; } .rest h2 { margin: 0; font-size: 1.375rem; } .rest .choose { margin-top: 6px; } .rest > button, .rest > div { width: 100%; }
+
+.board { display: flex; flex-direction: column; } .board > .col, .board > .side { display: contents; } .board > .col > .row:not(.over) { margin: 0; }
+pre { margin: 8px 0 0; max-height: 50vh; overflow: auto; font: .75rem/1.5 ui-monospace, monospace; background: var(--wash); border-radius: 12px; padding: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+dialog { border: 0; border-radius: 20px; padding: 24px; width: min(92vw, 25rem); background: var(--page); color: var(--ink); box-shadow: 0 24px 64px -16px rgb(0 0 0 / .4); overscroll-behavior: contain; } dialog h2 { margin: 0 0 8px; font-size: 1.1875rem; } dialog > p { color: var(--soft); } dialog .row { margin-top: 24px; } dialog .row button { flex: 1; }
+dialog::backdrop { background: rgb(8 10 16 / .5); } dialog[open], dialog[open]::backdrop { transition: opacity .24s var(--out), transform .24s var(--out); @starting-style { opacity: 0; } } dialog[open] { @starting-style { opacity: 0; transform: scale(.96); } }
+#menu { width: 100%; max-width: 40rem; max-height: 85dvh; margin: auto auto 0; padding: 8px 20px calc(env(safe-area-inset-bottom) + 14px); border-radius: 22px 22px 0 0; overflow-y: auto; }
+#menu .top { display: flex; align-items: center; gap: 4px; position: sticky; top: -8px; margin: 0 -20px; padding: 6px 10px 6px 20px; background: var(--page); z-index: 1; } #menu .top h2 { flex: 1; margin: 0; } #menu .top button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; } #menuBack { margin-left: -14px; }
+#menu .top svg, .item > svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 0; border: 0; background: none; text-align: left; } .item .who { flex: 1; min-width: 0; } .item b, .item small { display: block; } .item small { color: var(--soft); font-size: .875rem; } .item .note { flex: none; color: var(--soft); font-size: .875rem; } .item > svg { flex: none; color: var(--soft); } .item > svg.on { color: var(--ink); } .item > svg.spark { width: 52px; height: 24px; stroke: none; } .item .rate { flex: none; min-width: 4.2rem; text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; } .item > i { flex: none; width: 20px; } #menu h3 span { margin-right: 32px; } #menu.drop h3 span { margin: 0; } .item small:empty { display: none; }
+#menu h3 { display: flex; justify-content: space-between; margin: 18px 0 2px; color: var(--soft); font-size: .8125rem; font-weight: 400; }
+#say { position: fixed; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom) + 76px); max-width: 38rem; margin: auto; background: var(--ink); color: var(--page); padding: 14px 18px; border-radius: 14px; box-shadow: var(--lift); z-index: 4; font-weight: 500; transition: opacity .3s ease, transform .3s ease; @starting-style { opacity: 0; transform: translateY(16px); } }
+@media (hover: hover) and (pointer: fine) { button.plain:hover { background: color-mix(in srgb, var(--wash), var(--ink) 6%); } button.go:hover { opacity: .88; } .choose:hover, input[type="date"]:hover { border-color: var(--axis); } .pill:not(:disabled):hover { background: color-mix(in srgb, var(--wash), var(--ink) 6%); } #menu.drop .item:hover, #menu.drop .item:focus-visible { background: var(--wash); outline: 0; } #menu:not(.drop) .item:hover b, .see:hover b, .pick:hover b { text-decoration: underline; text-decoration-color: var(--axis); text-underline-offset: 3px; } .ranges button:hover, .tabs button:hover, nav button:hover { color: var(--ink); } }
+
+@media (max-width: 1099.98px) {
+  #botState { display: none; } #botWith { color: var(--soft); font-size: .875rem; } .board > .side > .pair, #botSell, #botCancel { display: none; } #botDay { order: 1; } #botTabs, #botHeld, #botOrders { order: 2; }
+  #perpRail, #results.open .rail, #results:not(.open) .stage { display: none; } .form > h2:first-child { margin-top: 8px; }
+}
+@media (max-width: 359px) { .pick { gap: 10px; } .pick .spark { width: 40px; } .pick .rate { min-width: 4rem; } .tabs button { font-size: .875rem; } }
+@media (max-width: 359px) { .asset .spark, .item .spark { display: none; } }
+/* From one list to one model: the small line grows into the chart, and the name into the title. */
+@media (prefers-reduced-motion: no-preference) { ::view-transition-group(*) { animation-duration: .38s; animation-timing-function: var(--out); } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; } }
+
+/* A wide screen: what you choose is on the frame, and what comes out of it is on the sheet. */
+@media (min-width: 1100px) {
+  html { background: var(--frame); } body { max-width: 1920px; padding: 64px 12px 12px; background: var(--frame); font-size: .9375rem; }
+  html { scrollbar-gutter: stable; } /* a page that scrolls is as wide as one that does not */
+  .desk { display: block; } .phone, #back, #botMenu, header .owl { display: none; } h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  header { position: fixed; top: 0; right: max(24px, calc(50vw - 936px)); min-height: 64px; margin: 0; padding: 0; background: none; z-index: 4; }
+  nav { inset: 0 0 auto; height: 64px; align-items: center; justify-content: flex-start; gap: 24px; padding: 0 max(20px, calc(50vw - 940px)); border: 0; background: var(--frame); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .brand { display: flex; align-items: center; gap: 10px; width: 240px; font-size: 1.0625rem; font-weight: 600; letter-spacing: -.01em; } .brand:hover .owl.awake { animation: blink .34s ease-in-out; } @keyframes blink { 50% { --open: 0; } }
+  nav .set { flex: none; padding: 3px; border-radius: 13px; } nav .set::before { background: var(--chip); } nav button { display: flex; align-items: center; flex: none; border-radius: 10px; height: 38px; padding: 0 16px; font-size: .9375rem; } nav svg.icon { display: none; }
+  main { min-height: calc(100dvh - 76px); } #lost { margin: 0 0 12px; }
+  .sheet, .board > .col { background: var(--page); border-radius: 18px; box-shadow: var(--lift); }
+  .board { display: grid; grid-template-columns: minmax(0, 1fr) 328px; min-height: inherit; } .board > .col { display: block; min-width: 0; padding: 24px 28px 32px; } .board > .side { display: block; padding: 24px 12px 32px 28px; }
+  .plot { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; } .plot > * { grid-column: 1 / -1; } .plot > .balance, .plot > .change { grid-column: 1; } .plot > .change { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .plot > .ranges { grid-area: 1 / 2 / span 2; align-self: end; margin: 0; }
+  .balance { font-size: 2.625rem; } #botOn .balance { margin-top: 10px; } .chart { margin: 20px 0 0; } .ranges button { min-height: 32px; min-width: 46px; padding: 0 10px; font-size: .8125rem; border-radius: 9px; } .form .ranges button { min-height: 34px; padding: 0; min-width: 0; }
+  .ranges { --round: 9px; } .form .ranges, .form .plain { background: color-mix(in srgb, var(--frame), var(--ink) 5%); }
+  .tabs { gap: 28px; margin-top: 32px; } .tabs button { flex: none; min-height: 42px; }
+  .side > :first-child { margin-top: 0; } .versus { font-size: .875rem; } .versus td { height: 40px; }
+  .side .day { margin: 0; } .side .track::before { background: color-mix(in srgb, var(--frame), var(--ink) 9%); } .side .track { --under: var(--frame); } .side button.plain { background: color-mix(in srgb, var(--frame), var(--ink) 5%); } .side .pair { margin-top: 28px; }
+  .choose, input[type="date"], button.go, button.plain { min-height: 42px; border-radius: 11px; font-size: .9375rem; } .line button.plain { min-height: 34px; padding: 0 14px; }
+  #results, #perps { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 0 12px; } #full, #perpOn { display: block; min-height: 0; } #full > .col, #perpOn > .col { min-height: 100%; } #full > .col { display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 48px; align-content: start; } #full > .col > * { grid-column: 1 / -1; min-width: 0; } #full #labTabs { grid-area: 4 / 1; } #full [role="tabpanel"] { grid-area: 5 / 1; } #full .versus { grid-area: 4 / 2 / span 2; align-self: start; margin-top: 44px; } .stage { display: flex; flex-direction: column; min-width: 0; } .stage > .board { flex: 1; }
+  .about.desk { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 36px; } .about b { margin-right: 12px; } .labName.desk { display: inline; } .about + .plot .balance { margin-top: 6px; } #going { margin: 0 0 12px; padding: 20px 28px; } #going:has(~ #full[hidden]) { flex: 1; display: grid; align-content: center; justify-content: center; margin: 0; padding-bottom: 14vh; } #going:has(~ #full[hidden]) > * { width: min(34rem, 60vw); } #empty { flex: 1; align-content: center; justify-content: center; padding: 0 28px 14vh; max-width: none; } #empty > * { width: 23rem; } #empty > span { width: auto; } 
+  .rail { position: sticky; top: 64px; align-self: start; max-height: calc(100dvh - 76px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; } .railHead { padding: 16px 14px 8px; font-size: .75rem; } .rail h2 { display: flex; justify-content: space-between; margin: 18px 14px 4px; font-size: .75rem; font-weight: 400; color: var(--soft); letter-spacing: 0; }
+  .pick { gap: 10px; min-height: 44px; padding: 6px 14px; border-radius: 12px; font-size: .875rem; transition: background-color .15s; } .pick small { font-size: .8125rem; } .pick .rate { min-width: 0; } .pick .spark { display: none; } .pick[aria-current] { background: var(--page); box-shadow: var(--lift); } .pick.idle { min-height: 38px; } .pick.idle small { display: none; }
+  #run { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 0 12px; } .form { padding: 16px 16px 0; } .form > h2:first-child { margin: 0 0 4px; font-size: 1.375rem; } #activity { padding: 24px 28px; } #activity h2 { margin: 0 0 8px; }
+  #activity .line { min-height: 54px; padding: 6px 0; } #activity .line .see { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr) auto; gap: 24px; align-items: baseline; }
+  #perps .rate.soft { font-weight: 400; font-size: .8125rem; } .stage > #botOff, #perpNone { flex: 1; background: var(--page); border-radius: 18px; box-shadow: var(--lift); }
+  #botOff, #perpNone { display: grid; place-items: center; min-height: inherit; } #botOff .rest, #perpNone .rest { padding: 0 0 10vh; width: 23rem; }
+  #botHeld, #botOrders, #part-held, #part-coins { overflow-x: auto; }
+  .list { width: 100%; border-collapse: collapse; font-size: .9375rem; } .list th { padding: 14px 0 6px 20px; color: var(--soft); font-size: .8125rem; font-weight: 400; text-align: right; white-space: nowrap; } .list td { height: 58px; padding: 4px 0 4px 20px; text-align: right; white-space: nowrap; border-top: 1px solid var(--line); } .list tr:first-child td { border-top: 0; } .list :is(th, td):first-child { padding-left: 0; text-align: left; } .list td.up, .list td.down { font-weight: 500; }
+  .coin { display: inline-flex; align-items: center; gap: 12px; vertical-align: middle; } .coin .logo { width: 32px; height: 32px; } .coin b, .coin small { display: block; line-height: 1.3; } .coin small { color: var(--soft); font-size: .8125rem; } td .live { padding: 3px 5px; margin-right: -5px; } td .spark { display: inline-block; vertical-align: middle; width: 84px; height: 30px; }
+  .list td:has(.beam) { width: 34%; } .beam { display: block; width: 100%; height: 10px; }
+  #menu { width: 28rem; max-height: 74vh; margin: auto; border-radius: 20px; } #menu.drop { position: fixed; width: 23rem; margin: 0; padding: 6px; border-radius: 16px; box-shadow: 0 0 0 1px var(--line), 0 18px 48px -12px rgb(0 0 0 / .35); } #menu.drop::backdrop { background: none; } #menu.drop .top:not(:has(#menuBack:not([hidden]))) { display: none; } #menu.drop .top { margin: 0; padding: 0 6px 0 14px; } #menu.drop #menuClose { display: none; } #menu.drop .item { min-height: 54px; padding: 6px 12px; border-radius: 10px; } #menu.drop .item b { font-size: .9375rem; } #menu.drop h3 { margin: 12px 44px 4px 12px; } #menu.drop h3:first-child { margin-top: 6px; }
+  #say { left: auto; right: 24px; bottom: 24px; max-width: 26rem; margin: 0; }
+}
+@media (min-width: 1100px) and (max-width: 1319.98px) { #results, #perps { grid-template-columns: 216px minmax(0, 1fr); } }
+@media (min-width: 1500px) { .board { grid-template-columns: minmax(0, 1fr) 372px; } #results, #perps { grid-template-columns: 290px minmax(0, 1fr); } #run { grid-template-columns: 380px minmax(0, 1fr); } .brand { width: 278px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; } }
+</style>
+</head>
+<body>
+<svg hidden aria-hidden="true"><symbol id="owl" viewBox="0 0 48 48"><path fill="var(--owl)" d="M8.6 6.4c4 3.1 9 4.7 15.4 4.7s11.4-1.6 15.4-4.700c1.7 5.5 2.5 11.8 1.9 18.300C40.4 35.6 33.7 42.4 24 42.400S7.6 35.6 6.7 24.700C6.1 18.2 6.9 11.9 8.6 6.400z"/><g fill="none" stroke="var(--now)" stroke-width="2.2" stroke-linecap="round" class="lid"><path d="M11.6 22.400c1.7 2.4 8.1 2.4 9.8 0M26.6 22.400c1.7 2.4 8.1 2.4 9.8 0"/></g><g class="eye"><circle cx="16.5" cy="22" r="6.3" fill="var(--now)"/><circle cx="17.2" cy="22" r="2.9" fill="#15171c"/></g><g class="eye"><circle cx="31.5" cy="22" r="6.3" fill="var(--now)"/><circle cx="30.8" cy="22" r="2.9" fill="#15171c"/></g><path fill="var(--now)" d="M24 26.400l2.5 3-2.5 4.2-2.5-4.200z"/></symbol></svg>
+<header><button id="back" aria-label="All models" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="headOwl"></span><h1 id="title">Spot</h1><p class="soft" id="fresh">Connecting</p><button class="pill phone" id="runPill" aria-haspopup="dialog" hidden></button><button class="pill phone" id="wayPill" aria-haspopup="dialog" hidden></button><button class="pill" id="botMenu" aria-haspopup="dialog" hidden></button></header>
+<nav aria-label="Pages">
+  <span class="brand" aria-hidden="true"><span id="navOwl"></span>Bot Test</span>
+  <div class="set slide">
+    <button data-tab="bot"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 3.800C6.5 5.3 9 6 12 6s5.5-.7 7.5-2.200c.8 2.7 1.2 5.7.9 8.800C20 17.7 16.7 21 12 21s-8-3.3-8.4-8.400c-.3-3.1.1-6.1.9-8.800z"/><circle cx="8.7" cy="11.5" r="1.9"/><circle cx="15.3" cy="11.5" r="1.9"/><path d="M12 14.500v1.5"/></svg><span>Spot</span></button>
+    <button data-tab="perps"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 20V4.5M3.5 8.5l4-4 4 4M16.5 4v15.5M12.5 15.5l4 4 4-4"/></svg><span>Perps</span></button>
+    <button data-tab="results"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 17l5.5-6 4 3.5 7.5-8.500M15.5 6h5v5"/></svg><span>Backtests</span></button>
+    <button data-tab="run"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.6"/><circle cx="9" cy="16" r="2.6"/></svg><span>Tools</span></button>
+  </div>
+</nav>
+<p id="lost" role="alert" hidden></p>
+
+<main id="perps" hidden>
+  <section class="rail" id="perpRail" aria-label="Perps"></section>
+  <div class="stage" id="perpStage">
+  <div class="ranges slide phone" id="perpParts" role="group" aria-label="Perps"><button data-perps="forecast">Forecast</button><button data-perps="bot">Paper bot</button></div>
+  <div id="perpNone" hidden><div class="rest"><span id="perpOwl"></span><h2 id="perpNoneSays"></h2><p class="soft">The computer writes one down each day, soon after the prices of the day before are complete.</p></div></div>
+  <div id="perpOn" class="board" hidden>
+    <div class="col">
+      <div class="about desk"><p><b id="wayName"></b><span class="soft" id="wayAbout"></span></p></div>
+      <div class="plot">
+        <p class="balance" id="perpWorth"></p><p class="change" id="perpChange"></p>
+        <div class="chart" id="perpChart"></div>
+        <div class="legend" id="perpKey"></div>
+      </div>
+      <div class="row over" id="perpHead"><h2 id="perpDay"></h2><p class="soft" id="perpSays"></p></div>
+      <div id="perpHeld"></div>
+      <p class="soft" id="perpNote"></p>
+    </div>
+  </div>
+  </div>
+</main>
+
+<main id="bot">
+  <div id="botOn" class="board" hidden>
+    <div class="col">
+      <div class="row"><p id="botWith"></p><p class="soft" id="botState"></p></div>
+      <div class="plot" id="botLive" hidden>
+        <p class="balance" id="botWorth"></p><p class="change" id="botChange"></p>
+        <div class="chart" id="botChart"></div>
+        <div class="legend" id="botKey"></div>
+        <div class="ranges slide" id="botRanges" role="group" aria-label="Period"><button data-days="1">1D</button><button data-days="7">1W</button><button data-days="30">1M</button><button data-days="91">3M</button><button data-days="0">All</button></div>
+      </div>
+      <div class="tabs slide" id="botTabs" role="tablist" aria-label="Account"><button role="tab" data-part="held" aria-controls="botHeld">Holdings</button><button role="tab" data-part="orders" aria-controls="botOrders">Orders</button></div>
+      <div id="botHeld" role="tabpanel"></div><div id="botOrders" role="tabpanel"></div>
+    </div>
+    <div class="side">
+      <section class="day" id="botDay" aria-label="Next decision"><div class="until"><span>Next decision</span><b id="until"></b></div><div class="track" id="track" aria-hidden="true"></div><p class="ends soft"><span id="dayFrom"></span><span id="dayDeals"></span><span id="dayTo"></span></p></section>
+      <div class="pair"><button class="plain" id="botPause" data-order="pause">Pause</button><button class="plain" id="botStop">Stop</button></div>
+      <button class="plain wide" id="botCancel" data-order="cancel-all">Cancel open orders</button>
+      <button class="plain danger wide" id="botSell" data-order="flatten-all">Sell everything</button>
+    </div>
+  </div>
+  <div id="botOff" hidden><div class="rest">
+    <span id="offOwl"></span><h2>The bot is asleep</h2>
+    <p class="soft"><span id="offSays"></span> <span id="decides"></span>.<span id="offOwn"> Each model has its own account.</span></p>
+    <div class="field" id="bField"><p class="soft">Model</p><button class="choose" id="bModel" aria-haspopup="dialog"></button></div>
+    <button class="go wide" id="botStart" data-start="bot">Start the bot</button>
+  </div></div>
+</main>
+
+<main id="results" hidden>
+  <section class="rail" aria-label="Models"><p class="railHead soft"><span>Return a year</span></p><div id="rail" class="first"></div></section>
+  <div class="stage">
+    <div id="going" class="sheet" hidden></div>
+    <div id="empty" class="rest sheet" hidden><span id="emptyOwl"></span><h2><span class="labName desk"></span> <span id="emptySays">Not tested yet</span></h2><p class="soft">A backtest shows what this model would have made of $1,000 with real prices.</p><button class="go wide" id="toRun">Set up a backtest</button></div>
+    <div id="full" class="board" hidden>
+      <div class="col">
+        <div class="about desk"><p><b class="labName"></b><span class="soft labAbout"></span></p><button class="pill" id="runDesk" aria-haspopup="dialog" hidden></button></div>
+        <div class="plot">
+          <p class="balance" id="balance"></p><p class="change" id="change"></p>
+          <div class="chart" id="worth"></div>
+          <div class="legend" id="worthKey"></div>
+          <div class="ranges slide" id="ranges" role="group" aria-label="Period"><button data-days="30">1M</button><button data-days="91">3M</button><button data-days="182">6M</button><button data-days="365">1Y</button><button data-days="0">All</button></div>
+          <div class="chips phone" id="chips" role="group" aria-label="Compare with"></div>
+        </div>
+        <table class="versus" id="versus"></table>
+        <p class="down" id="cheated" hidden>This test saw the future, so its result cannot be trusted. Its log says where.</p>
+        <div class="tabs slide" id="labTabs" role="tablist" aria-label="Backtest"><button role="tab" data-part="held" aria-controls="part-held">Holdings</button><button role="tab" data-part="coins" aria-controls="part-coins">Coins traded</button></div>
+        <div id="part-held" role="tabpanel"><div id="held"></div></div>
+        <div id="part-coins" role="tabpanel"><div id="coins"></div></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<main id="run" hidden>
+  <div class="form">
+    <h2>New backtest</h2>
+    <div class="field"><p class="soft">Model</p><button class="choose" id="lModel" aria-haspopup="dialog"></button></div>
+    <div class="field"><p class="soft" id="periodName">Period</p>
+      <div class="ranges slide" id="testRanges" role="group" aria-labelledby="periodName" style="margin-top:6px"><button data-years="0">All</button><button data-years="5">5Y</button><button data-years="3">3Y</button><button data-years="1">1Y</button><button data-years="own" aria-controls="period">Custom</button></div>
+      <div class="dates" id="period" hidden><label>From<input type="date" id="from" aria-describedby="periodSays"></label><label>To<input type="date" id="to" aria-describedby="periodSays"></label></div>
+      <p class="soft" id="periodSays" role="status"></p>
+    </div>
+    <button class="go wide" id="testReal" data-start="real" style="margin-top:18px">Backtest on real prices</button>
+    <div class="pair"><button class="plain" data-start="practice">Random prices</button><button class="plain" data-start="check">Check for cheating</button></div>
+    <p class="soft" style="margin-top:14px">A backtest on real prices is kept in the log. A model that learns takes a while: its page shows how long.</p>
+    <h2>Prices</h2><div class="line"><span class="who"><b>Binance.US</b><small id="pricesTo">Daily prices</small></span><button class="plain" data-start="prices">Update</button></div>
+  </div>
+  <section id="activity" class="sheet"><h2>Activity</h2><div id="jobs"></div></section>
+</main>
+
+<dialog id="ask"><h2 id="askTitle"></h2><p id="askText"></p>
+  <div class="row"><button class="plain" id="askNo">Cancel</button><button class="go" id="askYes"></button></div></dialog>
+<dialog id="menu" aria-labelledby="menuTitle"><div class="top"><button id="menuBack" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="menuTitle"></h2><button id="menuClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="menuList"></div></dialog>
+<dialog id="logBox"><h2>Output</h2><pre id="logText"></pre><div class="row"><button class="plain" id="logClose">Close</button></div></dialog>
+<p id="say" role="status" hidden></p>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id), MINUS = "\u2212";
+let state = null, last = 0, busy = false;
+
+const num = (v, d = 2) => v == null ? "–" : (v < 0 && Number(v.toFixed(d)) !== 0 ? MINUS : "") + Math.abs(v).toFixed(d);
+const pct = (v, d = 0) => v == null ? "–" : num(v * 100, d) + "%";
+const plus = (text) => /^[\u2212–]/.test(text) ? text : "+" + text;
+const brief = (v, digits = 0) => v >= 1e6 ? "$" + (v / 1e6).toLocaleString("en", {maximumSignificantDigits: 4}) + "M" : "$" + v.toLocaleString("en", {maximumFractionDigits: digits}); // for beside a chart
+const mean = (list) => list.length ? list.reduce((a, b) => a + b, 0) / list.length : null;
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function ago(s) { s = Math.max(0, s); return s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`; }
+function legend(box, list) { box.replaceChildren(...list.map(([name, color, kind]) => { const s = el("span", name, kind); s.style.setProperty("--c", color); return s; })); }
+
+// ---- the owl, numbers that roll, and marks that move ----
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+function owl(id, awake) { const box = $(id); let s = box.firstChild; if (!s) { s = svg("svg", {class: "owl", "aria-hidden": "true"}); s.append(svg("use", {href: "#owl"})); box.append(s); } s.classList.toggle("awake", !!awake); }
+// Each digit is a strip of ten that moves. still: at once, because a finger is on the chart.
+let quiet = false; // while a page opens, numbers do not roll
+function roll(box, text, still) {
+  still = still || quiet || !box.dataset.now;
+  box.classList.toggle("still", !!still); box.classList.toggle("long", text.length > 11 && !desk.matches); if (box.dataset.now === text) return; const shape = text.replace(/\d/g, "0"), had = box.dataset.shape, dot = text.lastIndexOf("."); box.dataset.now = text; box.setAttribute("aria-label", text); box.setAttribute("role", "img");
+  if (shape !== had) {
+    const old = [...box.querySelectorAll(".digit > span")].map((x) => x.style.transform).reverse(), made = []; box.dataset.shape = shape;
+    box.replaceChildren(...[...text].map((c, i) => { const e = el("span", null, dot > 0 && i >= dot ? "cents" : ""); e.setAttribute("aria-hidden", "true"); if (!/\d/.test(c)) { e.textContent = c; return e; } e.classList.add("digit"); const strip = el("span"); strip.append(...[..."0123456789"].map((d) => el("i", d))); e.append(strip); made.push(strip); return e; }));
+    made.reverse().forEach((x, i) => { x.style.transform = old[i] || "translateY(0)"; }); if (!still && !calm.matches) box.getBoundingClientRect(); // from where it was
+  }
+  const digits = text.replace(/\D/g, ""); box.querySelectorAll(".digit > span").forEach((x, i) => { x.style.transform = `translateY(-${digits[i] * 10}%)`; });
+}
+function slide(box) {
+  const on = [...box.querySelectorAll(":scope > button")].find((b) => b.offsetParent && (b.getAttribute("aria-pressed") === "true" || b.getAttribute("aria-selected") === "true" || b.hasAttribute("aria-current"))); if (!on || !box.offsetParent) return;
+  const l = on.offsetLeft, r = box.offsetWidth - l - on.offsetWidth, edge = box.classList.contains("tabs") ? 0 : 3, to = `${l} ${r}`; if (box.dataset.to === to) return;
+  for (const [k, v] of [["--l", l], ["--r", r], ["--t", edge], ["--b", edge]]) box.style.setProperty(k, v + "px"); if (box.dataset.to) box.classList.add("moves"); else requestAnimationFrame(() => box.classList.add("moves")); box.dataset.to = to;
+}
+const slides = () => document.querySelectorAll(".slide").forEach(slide);
+if (document.fonts) document.fonts.ready.then(slides);
+
+// ---- a wide screen ----
+const desk = matchMedia("(min-width: 1100px)");
+const tall = (rest) => desk.matches ? Math.min(Math.max(innerHeight - rest, 270), 620) : Math.min(Math.max(Math.round(screen.height * .33), 230), 310);
+// The rows are lists of cells. A cell is a text, or [text, way] with a colour, or an element.
+function table(heads, rows) {
+  const t = el("table", null, "list"), head = el("thead"), top = el("tr"), body = el("tbody"); top.append(...heads.map((h) => { const c = el("th", h); c.scope = "col"; return c; })); head.append(top);
+  body.append(...rows.map((r) => { const row = el("tr"); row.append(...r.map((c) => { const d = el("td"); if (c instanceof Node) d.append(c); else if (Array.isArray(c)) d.append(el("span", c[0], c[1])); else d.textContent = c; return d; })); return row; })); t.append(head, body); return t;
+}
+const TONES = Object.fromEntries("1000MOG fcaf1e,1INCH 1b314f,A 2e3bff,AAVE 9391f7,ACH 020041,ADA 246dd3,ADX 1b75bc,ALGO 7a8699,ALICE ea8397,AMP d62d79,ANKR 2075e8,ANT 02e8f7,APE 0054fa,APT c65cff,ASTR e6007a,AUDIO 7e1bc6,AVAX e84142,AXS 00d2f7,BAND 516ffa,BAT ff4724,BCH 58be92,BICO d85111,BLUR fd6e26,BNB e6b012,BOND ff4339,BONK ffdd02,BOSON 1ef6ad,BTC f7931a,CAKE 522d0b,CHZ cd0124,CLV 50c07c,COMP 00d395,COTI 194aad,CRV f4ba0c,CUDOS 2d9dfd,DAI fdc134,DASH 008de4,DATA e9570f,DGB 006ad2,DIA 5a3b90,DOGE e1b051,DOT e6007a,DUSK 523b97,EGLD 23f7dd,ENJ 9468ff,ENS 7c97fa,ETC 01c853,ETH 627eea,FIL 0090ff,FLOW 00ef8b,FLUX 2c61d3,FTM 26b6ea,G ffac43,GAS beea2e,GLM 1c408a,GRAM 30a1f5,GRT 6f4cff,HNT 4655f6,ICP 46abe3,ICX 35b7ba,ILV 5d2872,INJ 0082fa,IOTX 00d4d5,JAM eb2324,JASMY f6931e,JUP c7f284,KAVA ff564f,KDA 6a0097,KNC 31cb9e,KSHIB eb9a2e,LAYER ff47a2,LAZIO d7a800,LDO 498be9,LINK 2e61de,LMWR 00934b,LOKA 126bf9,LOOM 49bec0,LPT 00eb88,LRC 1f63ff,LSK 0288d1,LTC 345d9d,LTO 7cb7ff,LUNA f2e373,LUNC ee7730,MANA ffc95b,MASK 1c68f3,MATIC 8f34c2,METIS 00d8c1,MKR 1bc4a3,MXC 3538e0,NANO 4a90e2,NEAR 00ec97,NEO 00e599,OGN 007cff,ONE 00e8a2,ONG 329afa,ONT 49a3ff,OP fe0420,ORBS 556195,OXT 5f45ba,PAXG cca727,PEPE 4f9843,PERP 3bebaa,POL 8f34c2,POLY 3f4b80,POLYX ff2e72,POND 3840c7,POPCAT c98c89,PROM e2d177,QTUM 2e9ad0,RAD 52dd4e,RARE e7f88f,REEF 5431a9,REN 16406e,REP 2ae7a8,REQ 69e2a5,RLC f5d107,RNDR e92121,ROSE 0987f4,RVN df5d44,SAND 00aeef,SC 15d47b,SEI 90305c,SHIB eb9a2e,SKY 0072ff,SLP 55d290,SOL 1fb8a0,SPELL fead33,SPX fd00ff,SRM 71e0ec,STMX ff2a4d,STORJ 2683ff,STX 7023eb,SUI 4ba2ff,SUSHI 27b0e6,SYS 20468f,T 7d00fe,TAO ea302a,TFUEL ee6833,THETA 2ab8e6,TIA 7a2bf9,TLM eacb7d,TOSHI 380d78,TRAC 4ccb88,TRX c4342b,TUSD 1b5aff,TWT 3274c0,UMA ff4a4a,UNI ff0a6f,USDC 0b53bf,VELO db2264,VET 582974,VITE 007aff,VOXEL f5c700,VTHO 2a5285,WAVES 1857f5,WAXP f78e1e,XDC 254c82,XEC 1355ae,XNO 092049,XRP 7a8699,XTZ 2e84fd,YFI 006ae3,ZEC ecb244,ZEN 26db8d,ZIL 60aaac".split(",").map((x) => x.split(" ")));
+function logo(coin) {
+  if (coin !== "USD" && state.coins.includes(coin)) { const i = el("img", null, "logo"); i.src = `/coins/${coin}.svg`; i.alt = ""; i.width = i.height = 36; i.loading = "lazy"; return i; }
+  const i = el("span", coin === "USD" ? "$" : coin.replace(/^\d+/, "").slice(0, 4), "logo none"); i.setAttribute("aria-hidden", "true"); if (coin === "USD") i.style.fontSize = "1rem"; return i;
+}
+function coinCell(coin, more = "", below) { const s = el("span", null, "coin"), t = el("span"); t.append(el("b", nameOf(coin) + more), ...(below || nameOf(coin) !== coin ? [el("small", below || coin)] : [])); s.append(logo(coin), t); return s; }
+// One bar: which part is in which coin, and which part is cash.
+function partsBar(list) {
+  const known = list.filter((x) => Math.abs(x[1]) > 0), coins = known.filter((x) => x[0] !== "USD"), cash = known.find((x) => x[0] === "USD"), box = el("div"), bar = el("div", null, "parts"), invested = coins.reduce((a, x) => a + Math.abs(x[1]), 0); if (!known.length) return box; bar.hidden = !coins.length;
+  bar.setAttribute("aria-hidden", "true"); bar.append(...known.map(([c, share]) => { const i = el("i"); i.style.flexGrow = Math.abs(share) * 1000; i.style.setProperty("--c", c === "USD" ? "var(--wash)" : TONES[c] ? "#" + TONES[c] : "var(--axis)"); i.title = `${nameOf(c)} ${pct(share, 1)}`; return i; }));
+  box.append(bar, el("p", coins.length ? `${pct(invested, 1)} in ${coins.length} coin${coins.length === 1 ? "" : "s"}${cash ? `, ${pct(cash[1], 1)} in cash` : ""}` : "All in cash", "soft")); return box;
+}
+
+// ---- charts ----
+const SVG = "http://www.w3.org/2000/svg";
+function svg(tag, at, text) { const e = document.createElementNS(SVG, tag); for (const k in at) e.setAttribute(k, at[k]); if (text != null) e.textContent = text; return e; }
+function ticks(low, high, count = 4) {
+  const raw = (high - low) / count || 1, ten = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map((m) => m * ten).find((s) => s >= raw);
+  const found = []; for (let v = Math.ceil(low / step - 1e-9) * step; v <= high + step * 1e-6; v += step) found.push(Math.abs(v) < step / 1e6 ? 0 : v); return found;
+}
+function steps(low, high) { // for a scale on which each step is a multiple
+  const wide = high / low, some = wide > 300 ? [1] : wide > 30 ? [1, 3] : wide > 6 ? [1, 2, 5] : [1, 1.5, 2, 3, 5, 7], found = [];
+  for (let k = Math.floor(Math.log10(low)); k <= Math.ceil(Math.log10(high)); k++) for (const m of some) found.push(Number((m * 10 ** k).toPrecision(3)));
+  return found.filter((v) => v >= low * .97 && v <= high * 1.03);
+}
+// A line changes into the next one: to another period, or to another model. The first one is uncovered from the left.
+const pathOfSpots = (spots) => spots.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("");
+function sampled(spots, count = 240) { // the height at even distances
+  const a = spots[0][0], b = spots[spots.length - 1][0], found = []; let k = 0;
+  for (let i = 0; i < count; i++) { const x = a + (b - a) * i / (count - 1); while (k < spots.length - 2 && spots[k + 1][0] < x) k++; const p = spots[k], q = spots[Math.min(k + 1, spots.length - 1)], w = q[0] - p[0]; found.push([x, w ? p[1] + (q[1] - p[1]) * Math.min(Math.max((x - p[0]) / w, 0), 1) : p[1]]); }
+  return found;
+}
+function draw(box, paths, floor, id, dot) {
+  const whole = () => { for (const p of paths) { const d = pathOfSpots(p.spots); p.line.setAttribute("d", d); if (p.area) p.area.setAttribute("d", `${d}L${p.spots[p.spots.length - 1][0].toFixed(1)} ${floor}L${p.spots[0][0].toFixed(1)} ${floor}Z`); } };
+  const grown = box.drawn && !box.drawn.now, before = grown ? null : box.drawn, now = new Map(paths.map((p) => [p.name, sampled(p.spots)])); box.drawn = {id, now}; cancelAnimationFrame(box.frame); whole();
+  if (grown || calm.matches || document.hidden || id == null || (before && before.id === id)) return;
+  if (!before) { for (const p of paths) for (const e of [p.line, p.area]) if (e) e.animate([{clipPath: "inset(-20px 100% -20px 0)"}, {clipPath: "inset(-20px 0 -20px 0)"}], {duration: 900, easing: "cubic-bezier(.65, 0, .2, 1)"}); dot.animate([{opacity: 0}, {opacity: 0, offset: .85}, {opacity: 1}], {duration: 1000}); return; }
+  const start = performance.now(), took = 460;
+  const step = (t) => {
+    const w = Math.min((t - start) / took, 1), k = 1 - (1 - w) ** 4; if (w >= 1) { dot.style.opacity = ""; return whole(); }
+    for (const p of paths) { const to = now.get(p.name), from = before.now.get(p.name) || before.now.get("lead"), mid = to.map((q, i) => [from[i][0] + (q[0] - from[i][0]) * k, from[i][1] + (q[1] - from[i][1]) * k]), d = pathOfSpots(mid); p.line.setAttribute("d", d); if (p.area) p.area.setAttribute("d", `${d}L${mid[mid.length - 1][0].toFixed(1)} ${floor}L${mid[0][0].toFixed(1)} ${floor}Z`); }
+    box.frame = requestAnimationFrame(step);
+  };
+  dot.style.opacity = 0; step(start);
+}
+// lines: {name, color, points: [[x, y]], width}, the last one is the main one. One y axis, a crosshair that lists every line.
+function lines(box, lines, o) {
+  const W = Math.max(box.clientWidth, 260), H = o.height || 210, side = desk.matches, L = side ? 2 : 0, R = side ? 86 : 92, T = o.cut == null ? 10 : 24, B = 24;
+  const all = lines.flatMap((l) => l.points), xs = [...new Set(all.map((p) => p[0]))].sort((a, b) => a - b);
+  box.replaceChildren(); if (!all.length) return;
+  let low = Math.min(...all.map((p) => p[1]), ...(o.show || [])), high = Math.max(...all.map((p) => p[1]), ...(o.show || []));
+  if (low === high) { low -= 1; high += 1; }
+  const f = o.log ? Math.log : (v) => v, pad = o.flat ? 0 : (f(high) - f(low)) * .06, a = f(low) - pad, b = f(high) + pad;
+  const x0 = xs[0], x1 = xs[xs.length - 1], X = (v) => x1 === x0 ? (L + W - R) / 2 : L + (v - x0) / (x1 - x0) * (W - L - R), Y = (v) => T + (b - f(v)) / (b - a) * (H - T - B);
+  const s = svg("svg", {viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": o.label});
+  s.classList.add("plotted"); const paths = [], floor = Math.min(Math.max(Y(o.from ?? low), T), H - B);
+  const lead = lines[lines.length - 1], newest = lead.points[lead.points.length - 1], tagAt = Y(newest[1]);
+  for (const v of o.log ? steps(low, high) : ticks(low, high)) {
+    s.append(svg("line", {x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "var(--line)"}), ...(Math.abs(Y(v) - tagAt) < 17 ? [] : [svg("text", {x: W - R + 12, y: Y(v) + 4}, o.y(v))]));
+  }
+  for (const [v, text, anchor] of o.marks(Math.max(Math.floor((W - R) / (side ? 90 : 56)), 3)).filter((m) => X(m[0]) > 24 && X(m[0]) < W - R - 14)) s.append(svg("text", {x: X(v), y: H - 6, "text-anchor": anchor || "middle"}, text));
+  if (o.from != null) s.append(svg("line", {x1: L, x2: W - R, y1: floor, y2: floor, stroke: "var(--axis)", "stroke-width": 1.5, "stroke-linecap": "round", "stroke-dasharray": "0 5"}));
+  if (o.cut != null) s.append(svg("line", {x1: X(o.cut), x2: X(o.cut), y1: 0, y2: H - B, stroke: "var(--axis)"}), svg("text", {x: X(o.cut) - 6, y: 12, "text-anchor": "end"}, "validation"), svg("text", {x: X(o.cut) + 6, y: 12}, "test"));
+  const shade = svg("linearGradient", {id: box.id + "Shade", gradientUnits: "userSpaceOnUse", x1: 0, y1: T, x2: 0, y2: H - B}); const heights = lead.points.map((p) => Y(p[1])), top = Math.min(...heights, floor - 40), foot = Math.max(...heights, floor + 40), deep = (floor - top) / (foot - top); shade.setAttribute("y1", top); shade.setAttribute("y2", foot); shade.append(...[[0, .3, "good"], [deep, .02, "good"], [deep, .02, "bad"], [1, .3, "bad"]].map(([at, k, tone]) => svg("stop", {offset: at, "stop-color": `var(--${tone})`, "stop-opacity": k}))); s.append(shade); // above the start is gain, below it is loss
+  for (const l of lines) {
+    const spots = l.points.map((p) => [X(p[0]), Y(p[1])]), line = svg("path", {fill: "none", stroke: l.color, "stroke-width": l.width || 2, "stroke-linejoin": "round", "stroke-linecap": "round"}), area = l === lead && !o.plain ? svg("path", {fill: `url(#${box.id}Shade)`}) : null;
+    if (area) s.append(area); s.append(line); paths.push({name: l === lead ? "lead" : l.role || l.name, spots, line, area});
+  }
+  const dot = svg("g"), [dx, dy] = [X(newest[0]), tagAt]; if (o.live) dot.append(svg("circle", {cx: dx, cy: dy, r: 4, fill: lead.color, class: "pulse"})); dot.append(svg("circle", {cx: dx, cy: dy, r: 4, fill: lead.color, stroke: "var(--page)", "stroke-width": 2})); s.append(dot);
+  draw(box, paths, floor, o.id, dot);
+  const tag = svg("text", {x: W - R + 12, y: tagAt + 4, class: "tag"}, (o.tag || o.value)(newest[1])), under = svg("rect", {y: tagAt - 10, height: 20, rx: 6, fill: lead.color}); s.append(under, tag);
+  const other = svg("path", {fill: "none", stroke: "var(--one)", "stroke-width": 1.75, "stroke-linejoin": "round"}), hole = svg("clipPath", {id: box.id + "Hole"}); hole.append(svg("rect", {x: L, y: T, width: W - L - R, height: H - T - B})); other.setAttribute("clip-path", `url(#${box.id}Hole)`); s.append(hole, other);
+  box.beside = (points) => other.setAttribute("d", points.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(""));
+  const cross = svg("line", {y1: T, y2: H - B, stroke: "var(--soft)", visibility: "hidden"}), tip = el("div", null, "tip"); tip.hidden = true; s.append(cross); box.append(s, tip);
+  const wide = Math.max(side ? R - 6 : 60, tag.getComputedTextLength() + 12), from = Math.min(W - R + 6, W - wide); under.setAttribute("x", from); under.setAttribute("width", wide); tag.setAttribute("x", from + 6);
+  const maps = lines.map((l) => new Map(l.points));
+  const place = (x) => {
+    const r = s.getBoundingClientRect();
+    cross.setAttribute("x1", X(x)); cross.setAttribute("x2", X(x)); cross.setAttribute("visibility", "visible");
+    tip.replaceChildren(el("span", o.name(x), "soft"), ...lines.flatMap((l, i) => { if (!maps[i].has(x)) return []; const d = el("div"); d.style.setProperty("--c", l.color); d.append(el("b", o.value(maps[i].get(x))), " " + l.name + (l.more ? l.more(x) : "")); return [d]; }));
+    tip.hidden = false; const left = X(x) * r.width / W; tip.style.left = Math.min(Math.max(left + (left > r.width / 2 ? -tip.offsetWidth - 12 : 12), 0), r.width - tip.offsetWidth) + "px";
+  };
+  const clear = () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); };
+  const show = (e) => {
+    const r = s.getBoundingClientRect(), at = (e.clientX - r.left) * W / r.width, x = xs.reduce((p, q) => Math.abs(X(q) - at) < Math.abs(X(p) - at) ? q : p);
+    place(x); if (o.point) o.point(x);
+  };
+  const hide = () => { clear(); if (o.point) o.point(null); };
+  s.addEventListener("pointerdown", show); s.addEventListener("pointermove", show); s.addEventListener("pointerleave", hide); s.addEventListener("pointercancel", hide);
+}
+// ---- the backtests of every model ----
+let picked = null, chosen = null, detail = null, labDrawn = "";
+try { picked = localStorage.getItem("picked"); } catch {}
+const day = (t) => new Date(t + "T00:00Z").toLocaleDateString("en", {timeZone: "UTC", month: "short", day: "numeric", year: "numeric"}).replaceAll(" ", "\u00a0"); // a date stays on one line
+const cash = (v) => v == null ? "–" : (v < 0 ? MINUS : "") + "$" + Math.abs(v).toLocaleString("en", {maximumFractionDigits: Math.abs(v) < 10 ? 2 : 0});
+const COINS = Object.fromEntries("BTC Bitcoin,ETH Ethereum,BNB BNB,XRP XRP,ADA Cardano,SOL Solana,DOGE Dogecoin,DOT Polkadot,LTC Litecoin,BCH Bitcoin Cash,LINK Chainlink,AVAX Avalanche,MATIC Polygon,POL Polygon,SHIB Shiba Inu,UNI Uniswap,ATOM Cosmos,XLM Stellar,ALGO Algorand,VET VeChain,ETC Ethereum Classic,FIL Filecoin,TRX Tron,EOS EOS,XTZ Tezos,NEO Neo,IOTA IOTA,DASH Dash,ZEC Zcash,WAVES Waves,QTUM Qtum,ICX ICON,ONT Ontology,ZIL Zilliqa,ZRX 0x,BAT Basic Attention Token,OMG OMG Network,NANO Nano,XNO Nano,ENJ Enjin Coin,HBAR Hedera,RVN Ravencoin,ONE Harmony,FTM Fantom,S Sonic,NEAR NEAR Protocol,ICP Internet Computer,EGLD MultiversX,HNT Helium,IOTX IoTeX,OXT Orchid,STORJ Storj,REP Augur,KNC Kyber Network,COMP Compound,MKR Maker,SKY Sky,AAVE Aave,SNX Synthetix,YFI yearn.finance,CRV Curve,SUSHI SushiSwap,1INCH 1inch,BAL Balancer,UMA UMA,BAND Band Protocol,GRT The Graph,MANA Decentraland,SAND The Sandbox,AXS Axie Infinity,GALA Gala,CHZ Chiliz,THETA Theta,TFUEL Theta Fuel,FLOW Flow,LRC Loopring,ANKR Ankr,CTSI Cartesi,REN Ren,SLP Smooth Love Potion,APE ApeCoin,LDO Lido DAO,OP Optimism,ARB Arbitrum,APT Aptos,SUI Sui,PEPE Pepe,FLOKI Floki,BONK Bonk,WIF dogwifhat,INJ Injective,RNDR Render,RENDER Render,FET Fetch.ai,IMX Immutable,STX Stacks,KAVA Kava,CELO Celo,JASMY JasmyCoin,ENS Ethereum Name Service,LPT Livepeer,AUDIO Audius,DGB DigiByte,SC Siacoin,ROSE Oasis,HYPE Hyperliquid,TAO Bittensor,ONDO Ondo,JUP Jupiter,TIA Celestia,SEI Sei,WLD Worldcoin,TRUMP Official Trump,PENGU Pudgy Penguins,PAXG PAX Gold,REEF Reef,OCEAN Ocean Protocol,AMP Amp,GAL Galxe,G Gravity,STG Stargate,SPELL Spell Token,DAR Mines of Dalarnia,POLY Polymath,BOND BarnBridge,PERP Perpetual Protocol,NMR Numeraire,FORTH Ampleforth,ACH Alchemy Pay,T Threshold,ZEN Horizen,GLM Golem,CLV Clover,ALICE My Neighbor Alice,ILV Illuvium,MASK Mask Network,GTC Gitcoin,QNT Quant,RAD Radworks,RARE SuperRare,API3 API3,LTO LTO Network,VTHO VeThor,VOXEL Voxies,SANTOS Santos Fan Token,LAZIO Lazio Fan Token,PORTO Porto Fan Token,LOKA League of Kingdoms,BICO Biconomy,ASTR Astar,BLUR Blur,MAGIC Treasure,SYS Syscoin,FLUX Flux,CELR Celer,COTI COTI,CUDOS Cudos,RLC iExec,BNT Bancor,ACA Acala,TRAC OriginTrail,POND Marlin,ORBS Orbs,DIA DIA,TLM Alien Worlds,XEC eCash,LUNA Terra,LUNC Terra Classic,TUSD TrueUSD,USDC USD Coin,DAI Dai".split(",").map((x) => { const i = x.indexOf(" "); return [x.slice(0, i), x.slice(i + 1)]; }));
+const TITLES = {hold: "Hold Bitcoin", trend: "Trend", ridge: "Ridge", gru: "GRU", gru_calm: "Calm GRU", "perp-momentum": "Simple rule"};
+const plain = (rest) => rest.split(",").map((x) => ({"network=False": "without its network"})[x] || x).join(", "); // settings in words
+const title = (m) => { const [base, rest] = m.split(/:(.*)/); return (TITLES[base] || (base.length < 5 ? base.toUpperCase() : base[0].toUpperCase() + base.slice(1).replaceAll("_", " "))) + (rest ? ` (${plain(rest)})` : ""); };
+const ABOUT = {hold: "Buys Bitcoin and keeps it", trend: "Bitcoin, but only while its price rises",
+  ridge: "A weighted sum of 16 numbers, to check the lab with", gru: "Learns how much to hold of 20 large coins, next to Bitcoin's trend", gru_calm: "The GRU, but with less Bitcoin in wild times"};
+// A model on its own, or a group with its versions. A model that is not in here gets its own line.
+const MENU = ["hold", "trend", "gru", "gru_calm", "ridge"];
+const key = (t) => t.test + "|" + t.model;
+const testsOf = (base) => state.tests.filter((t) => t.base === base); // the newest first
+const doneOf = (base) => testsOf(base).filter((t) => !t.live);
+const running = (base) => testsOf(base).some((t) => t.live) || state.jobs.find((j) => j.running && j.name === "real" && j.about === base);
+function options(box, list, value) { // only when it changed, or an open list would close
+  const now = JSON.stringify(list); if (box.dataset.now !== now) { box.dataset.now = now; box.replaceChildren(...list.map(([text, v]) => new Option(text, v))); } box.value = value;
+}
+function progress(head, side, share, note, t) {
+  const box = el("div"), top = el("div", null, "row"), steps = el("div", null, "steps"), many = Math.min(t.total || 12, 40), done = t.total ? Math.min(t.done, many) : 0, busy = Math.min(done, many - 1);
+  steps.setAttribute("role", "progressbar"); steps.setAttribute("aria-label", head); steps.setAttribute("aria-valuemin", 0); steps.setAttribute("aria-valuemax", many); steps.setAttribute("aria-valuenow", done);
+  steps.append(...[...Array(many).keys()].map((i) => el("i", null, i < done ? "done" : i === busy && t.step !== "check" ? "on" : "")));
+  top.append(el("b", head), el("span", side, "soft")); box.append(top, steps, el("p", note, "soft")); return box;
+}
+// A network gives about a year of results at once, and then none until the next trainings are done. So
+// each set is shown evenly, a day at a time, and is complete at the moment the next one is due.
+const paced = (t) => !!(t && t.live && ["gru", "gru_calm"].includes(t.base) && t.total);
+const clock = () => state.now + (Date.now() - last) / 1000;
+function shownDays(sets, now) {
+  let at = 0;
+  sets.forEach((s, i) => { if (s.until == null) return; const stop = i + 1 < sets.length ? Math.min(sets[i + 1].at, now) : now, share = s.until > s.at ? (stop - s.at) / (s.until - s.at) : 1; at += (s.days - at) * Math.min(Math.max(share, 0), 1); });
+  return Math.floor(at + 1e-6);
+}
+function figuresOf(equity, falls, more) {
+  const n = equity.length, years = (n - 1) / 365, r = equity.slice(1).map((v, i) => equity[i] > 0 ? v / equity[i] - 1 : 0), m = mean(r), sd = Math.sqrt(r.reduce((a, v) => a + (v - m) ** 2, 0) / (n - 2));
+  return {became: 1000 * equity[n - 1], growth: years < 1 ? equity[n - 1] / equity[0] - 1 : (equity[n - 1] / equity[0]) ** (1 / years) - 1, short: years < 1, fall: Math.min(...falls), sharpe: sd > 1e-12 ? m / sd * Math.sqrt(365) : 0, ...more};
+}
+function upTo(d, n) {
+  const cut = (list) => list.slice(0, n), equity = cut(d.equity), falls = cut(d.falls), h = d.holding, sets = d.sets.filter((s) => s.days <= n).length;
+  const costs = cut(d.costs).reduce((a, c, i) => i && equity[i - 1] > 0 ? a + c / equity[i - 1] : a, 0) / ((n - 1) / 365);
+  return {...d, days: cut(d.days), equity, falls, late: cut(d.late), figures: [figuresOf(equity, falls, {trades: d.traded[n - 1], costs_year: n > 365 ? costs : null})],
+    holding: {equity: cut(h.equity), falls: cut(h.falls), figures: figuresOf(cut(h.equity), cut(h.falls))}, held: d.held.slice(0, n), coins: [], ...(sets ? d.gains[sets - 1] : {})};
+}
+let drawnDays = -1;
+function tick(force) { // once a second
+  const t = state && state.tests.find((x) => key(x) === chosen); if (!paced(t) || $("results").hidden) return;
+  showGoing(t); if (!detail || key(detail) !== chosen) return;
+  const n = Math.min(shownDays(t.sets, clock()), detail.equity.length), ready = n >= 3; $("full").hidden = !ready;
+  if (!ready || (n === drawnDays && !force) || document.querySelector("#full .tip:not([hidden])")) return; // not while a finger is on a chart
+  drawnDays = n; drawTest(upTo(detail, n));
+}
+setInterval(tick, 1000);
+function showGoing(t) {
+  $("going").hidden = !t || !t.live; if (!t || !t.live) return;
+  const now = clock(), left = t.finish ? Math.max(t.finish - now, 0) : null, share = t.whole ? (paced(t) ? shownDays(t.sets, now) : t.last ? t.sets.length ? t.sets[t.sets.length - 1].days : 0 : 0) / t.whole : 0;
+  const looks = JSON.stringify([t.done, t.total, t.step, left && ago(left), t.sets.length]); if ($("going").dataset.now === looks) return; $("going").dataset.now = looks;
+  if (!$("goingOwl")) $("going").append(Object.assign(el("span"), {id: "goingOwl"}), el("div")); owl("goingOwl", true);
+  $("going").lastChild.replaceChildren(progress("Backtest is running", t.step === "check" ? "checking" : t.total ? `${t.done} of ${t.total} trainings` : "", share,
+    t.step === "check" ? "All trainings are done. Now it checks that the model did not see the future." : left ? `About ${ago(left)} left, then a check of a few minutes` : t.sets.length && t.finish ? "Almost done" : "The first results come after the first trainings", t));
+}
+// Days or moments below a wide chart: whole years, months or days, as many as fit.
+function dayMarks(days, from, end, most) {
+  const months = (end - from) / 30.4, step = [1, 2, 3, 6, 12, 24, 60].find((m) => months / m <= most) || 120, found = [];
+  if (months < 3) { const k = Math.ceil((end - from) / most); for (let i = from + k; i < end - k / 2; i += k) found.push([i, new Date(days[i] + "T00:00Z").toLocaleDateString("en", {timeZone: "UTC", month: "short", day: "numeric"})]); return found; }
+  for (let i = from + 1; i < end - (end - from) * .015; i++) if (days[i].endsWith("-01")) { const [y, m] = days[i].split("-").map(Number); if ((y * 12 + m - 1) % step === 0) found.push([i, m === 1 ? String(y) : new Date(days[i] + "T00:00Z").toLocaleDateString("en", {timeZone: "UTC", month: "short"})]); }
+  return found;
+}
+function timeMarks(from, end, most) {
+  if (end - from > 3e7) { const d = new Date(from * 1000), step = [1, 2, 3, 6, 12, 24].find((m) => (end - from) / 2.63e6 / m <= most) || 60, found = []; for (let y = d.getFullYear(), m = 0; found.length < 40; m += step) { const x = new Date(y, m, 1), t = x / 1000; if (t > end - (end - from) * .02) break; if (t > from) found.push([t, x.getMonth() ? x.toLocaleString("en", {month: "short"}) : String(x.getFullYear())]); } return found; }
+  const off = new Date().getTimezoneOffset() * 60, step = [60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 21600, 43200, 86400, 172800, 604800, 1209600, 2592000].find((s) => (end - from) / s <= most) || 7776000, found = [];
+  for (let t = Math.ceil((from - off) / step) * step + off; t < end - (end - from) * .02; t += step) if (t > from + (end - from) * .02) found.push([t, new Date(t * 1000).toLocaleString("en", step < 86400 ? {hour: "numeric", ...(step % 3600 ? {minute: "2-digit"} : {})} : end - from > 3e7 ? {month: "short", year: "numeric"} : {month: "short", day: "numeric"})]);
+  return found;
+}
+// A test of a chosen part of the days. It says so in the lists.
+function isPart(t) { const all = state.days; return !!(all && t.first) && (t.first > all.first || Date.parse(t.last) < Date.parse(all.last) - 6e9); }
+const best = (m) => { const list = doneOf(m).filter((t) => t.growth != null); return list.find((t) => !isPart(t) && t.model === m) || list.find((t) => !isPart(t)) || list[0]; }; // the model itself before one with other settings
+function spark(line, tone) { // a small line, on a scale of multiples like the chart
+  const s = svg("svg", {viewBox: "0 0 64 28", preserveAspectRatio: "none", class: "spark", "aria-hidden": "true"}); if (!line || line.length < 2) return s;
+  const v = line.map((x) => Math.log(Math.max(x, 1e-5))), low = Math.min(...v), wide = Math.max(...v) - low || 1;
+  s.append(svg("path", {d: v.map((y, i) => (i ? "L" : "M") + (1 + i / (v.length - 1) * 62).toFixed(1) + " " + (26 - (y - low) / wide * 24).toFixed(1)).join(""), fill: "none", stroke: `var(--${tone})`, "stroke-width": 1.75, "stroke-linejoin": "round", "stroke-linecap": "round"})); return s;
+}
+// On a phone the row that you tap grows into its page. The new page gets a moment to load its numbers first.
+function grow(row, m) {
+  if (desk.matches || calm.matches || !document.startViewTransition) return go("results", m);
+  const small = row.querySelector(".spark"), name = row.querySelector("b"); if (small) small.style.viewTransitionName = "line"; name.style.viewTransitionName = "name";
+  quiet = true;
+  const change = document.startViewTransition(async () => { if (small) small.style.viewTransitionName = ""; name.style.viewTransitionName = ""; $("worth").style.viewTransitionName = "line"; $("title").style.viewTransitionName = "name"; $("worth").drawn = {id: "grow", now: null}; go("results", m); for (let i = 0; i < 12 && !(detail && key(detail) === chosen); i++) await new Promise((r) => setTimeout(r, 25)); });
+  change.finished.finally(() => { quiet = false; $("worth").style.viewTransitionName = $("title").style.viewTransitionName = ""; });
+}
+let railNow = ""; const gone = (m) => !state.models.includes(m); // its code was removed, and its backtests are still here
+function showRail(all) {
+  const same = JSON.stringify([all.map((m) => [m, best(m) && key(best(m)), !!running(m)]), desk.matches && picked, desk.matches]); if (same === railNow) return; railNow = same;
+  const rows = all.map((m) => [m, best(m), gone(m) ? 2 : best(m) ? 0 : 1]).sort((a, b) => a[2] - b[2] || (b[1] ? b[1].growth : -9) - (a[1] ? a[1].growth : -9));
+  $("rail").replaceChildren(...rows.flatMap(([m, t, group], n) => {
+    const b = el("button", null, t ? "pick" : "pick idle"), who = el("span", null, "who"); who.append(el("b", title(m)), ...(running(m) ? [el("small", "Running now")] : [])); b.append(who); b.dataset.model = m; b.style.setProperty("--n", Math.min(n, 12));
+    if (t) b.append(spark(t.line, t.growth < 0 ? "bad" : "good"), el("span", plus(pct(t.growth, 1)), "rate " + way(t.growth)));
+    if (m === picked && desk.matches) b.setAttribute("aria-current", "true"); b.onclick = () => { try { localStorage.setItem("picked", m); } catch {} grow(b, m); const same = [...document.querySelectorAll(".pick")].find((x) => x.dataset.model === m); if (same && desk.matches) same.focus({preventScroll: true}); };
+    b.onpointerenter = (e) => { if (e.pointerType === "mouse") beside(m, t); }; b.onpointerleave = () => beside(null); b.onfocus = () => { if (b.matches(":focus-visible")) beside(m, t); }; b.onblur = () => beside(null);
+    return group && (!n || rows[n - 1][2] !== group) ? [el("h2", group === 1 ? "Not tested yet" : "No longer in the project"), b] : [b];
+  }));
+  if ($("rail").offsetParent) setTimeout(() => $("rail").classList.remove("first"), 900);
+}
+// Point at a model in the list, and its line comes into the chart, from the same money on the same day.
+const loaded = new Map(); let pointed = null, rival = null;
+async function lineOf(t) {
+  if (!loaded.has(key(t))) { const r = await fetch(`/api/test?test=${encodeURIComponent(t.test)}&model=${encodeURIComponent(t.model)}`, {signal: AbortSignal.timeout(15000)}); if (!r.ok) return null; const d = await r.json(); loaded.set(key(t), new Map(d.days.map((x, i) => [x, d.equity[i]]))); }
+  return loaded.get(key(t));
+}
+function sameStart(own, {d, from, end, start}) {
+  const points = []; let base = null;
+  for (let i = from; i <= end; i++) { const v = own.get(d.days[i]); if (v == null) continue; if (base == null) base = v / (start * (i === from ? 1 : d.equity[i] / d.equity[from])); points.push([i, Math.max(v / base, .01)]); }
+  return points;
+}
+async function beside(m, t) {
+  pointed = m; const box = $("worth"); if (!desk.matches || !box.beside || !shown) return;
+  if (!m || !t || key(t) === chosen) { box.beside([]); drawKey(); return; }
+  let own; try { own = await lineOf(t); } catch {} if (!own || pointed !== m || !shown) return;
+  const points = sameStart(own, shown); $("worth").beside(points); drawKey(title(m), points.length ? points[points.length - 1][1] : null);
+}
+// On a phone there is nothing to point with, so a button keeps the other line in the chart.
+function showChips() {
+  const others = [...new Set(state.tests.map((t) => t.base))].filter((m) => m !== picked && m !== "hold" && !gone(m) && best(m)).sort((a, b) => best(b).growth - best(a).growth); $("chips").hidden = !others.length;
+  $("chips").replaceChildren(el("span", "Compare"), ...others.map((m) => { const b = el("button", title(m)); b.setAttribute("aria-pressed", !!rival && rival.model === m); b.onclick = async () => {
+    if (rival && rival.model === m) rival = null; else { let own; try { own = await lineOf(best(m)); } catch {} if (!own) return say("Not loaded: the computer does not answer"); rival = {model: m, own}; }
+    for (const x of $("chips").querySelectorAll("button")) x.setAttribute("aria-pressed", !!rival && x.textContent === title(rival.model)); again(); }; return b; }));
+}
+function showLab() {
+  const all = [...new Set([...state.models, ...state.tests.map((t) => t.base)])];
+  if (!all.includes(picked)) picked = all.find((m) => testsOf(m).length) || all[0];
+  for (const e of document.querySelectorAll(".labName")) e.textContent = title(picked); $("emptySays").textContent = desk.matches ? "is not tested yet" : "Not tested yet"; document.querySelector(".labAbout").textContent = gone(picked) ? "No longer in the project" : ABOUT[picked] || ""; showRail(all);
+  if (!desk.matches && !$("results").classList.contains("open")) return;
+  if (rival && rival.model === picked) rival = null; if (!desk.matches) showChips();
+  const list = testsOf(picked); if (!list.some((t) => key(t) === chosen)) chosen = list.length ? key(list[0].live ? list[0] : best(picked) || list[0]) : null;
+  const now = list.find((t) => key(t) === chosen);
+  for (const id of ["runPill", "runDesk"]) { const b = $(id); b.replaceChildren(el("span", now ? runName(now) + (id === "runDesk" && !now.live ? `, ${moment(madeAt(now), true)}` : "") : "")); b.disabled = runs(list).length < 2; b.setAttribute("aria-label", `${b.textContent}. Choose a backtest`); }
+  $("runDesk").hidden = !now; showTitle();
+  showTest();
+}
+// Every run of a model. Runs with the same settings, days and result are one line: the newest.
+const madeAt = (t) => new Date(t.made.replace(" ", "T")) / 1000;
+const monthOf = (iso) => new Date(iso + "T00:00Z").toLocaleDateString("en", {timeZone: "UTC", month: "short", year: "numeric"});
+const daysOf = (t) => isPart(t) ? `${monthOf(t.first)} to ${monthOf(t.last)}` : "All years";
+const settingsOf = (t) => { const text = t.model === t.base ? "" : plain(t.model.slice(t.base.length + 1)); return text && text[0].toUpperCase() + text.slice(1); };
+const runName = (t) => t.live ? "Running now" : daysOf(t) + (settingsOf(t) ? `, ${plain(t.model.slice(t.base.length + 1))}` : "");
+function runs(list) {
+  const same = new Map(); for (const t of list) { const k = t.live ? key(t) : [t.model, daysOf(t), Math.round(t.became)].join("|"); if (same.has(k)) same.get(k).push(t); else same.set(k, [t]); }
+  return [...same.values()];
+}
+function openRuns(e) {
+  const all = runs(testsOf(picked)), groups = new Map(); for (const r of all) { const k = r[0].live ? "" : daysOf(r[0]); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
+  const order = [...groups].sort((a, b) => (b[0] === "") - (a[0] === "") || (b[0] === "All years") - (a[0] === "All years"));
+  const heading = (days) => { const h = el("h3", days); if (days === (order.find((x) => x[0]) || [])[0]) h.append(el("span", "Return a year")); return h; };
+  popUp("Choose a backtest", order.flatMap(([days, list]) => [...(days ? [heading(days)] : []), ...list.map((r) => {
+    const t = r[0], on = r.some((x) => key(x) === chosen), b = item(t.live ? "Running now" : moment(madeAt(t)), [settingsOf(t), r.length > 1 ? `${r.length - 1} older ${r.length > 2 ? "are" : "is"} the same` : ""].filter(Boolean).join(". "), "", "", on, () => { $("menu").close(); if (on) return; chosen = key(t); labDrawn = ""; show(); scrollTo(0, 0); });
+    if (t.growth != null) b.append(spark(t.line, t.growth < 0 ? "bad" : "good"), el("span", plus(pct(t.growth, 1)), "rate " + way(t.growth))); b.append(on ? tick1() : el("i")); return b; })]), e.currentTarget);
+}
+for (const id of ["runPill", "runDesk"]) $(id).onclick = openRuns;
+async function showTest() {
+  const now = state.tests.find((t) => key(t) === chosen), have = () => detail && key(detail) === chosen;
+  showGoing(now); $("empty").hidden = !!now || !!running(picked);
+  if (!paced(now) || !have()) $("full").hidden = !now || !now.last || !have();
+  if (!now || !now.last) return;
+  const draw = () => { if (paced(now)) tick(true); else { $("full").hidden = false; drawTest(detail); } };
+  if (have() && detail.last === now.last) return draw();
+  const asked = chosen;
+  try {
+    const r = await fetch(`/api/test?test=${encodeURIComponent(now.test)}&model=${encodeURIComponent(now.model)}`, {signal: AbortSignal.timeout(15000)}), found = await r.json();
+    if (!r.ok) throw new Error(found.error);
+    if (asked !== chosen) return; // another one was chosen meanwhile
+    detail = found; draw();
+  } catch { labDrawn = ""; } // the next look tries again
+}
+let span = 0, part = "held", shown = null;
+const money = (v) => v == null ? "–" : (v <= -.005 ? MINUS : "") + "$" + Math.abs(v).toLocaleString("en", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const priceOf = (v) => v >= 1 ? money(v) : "$" + Number(v.toPrecision(4)).toLocaleString("en", {maximumFractionDigits: 10});
+const way = (v) => v > 0 ? "up" : v < 0 ? "down" : "";
+const arrow = (v, text) => (v > 0 ? "+" : v < 0 ? MINUS : "") + text;
+function asset(coin, name, below, sum, small, tone, moved, line) {
+  const row = el("div", null, "asset"), who = el("span", null, "who"), right = el("span", null, "sum"), under = el("small", below === name ? "" : below); if (moved != null) under.append(" ", el("span", arrow(moved, pct(Math.abs(moved), 1)), way(moved)));
+  who.append(el("b", name), under); right.append(sum instanceof Node ? sum : el("b", sum, small ? "" : tone)); if (small) right.append(el("small", small, tone)); row.append(logo(coin), who); if (line) row.append(line); row.append(right); return row;
+}
+// A price that changed lights up for a moment.
+const seen = new Map();
+function live(id, value, text) {
+  const s = el("span", text, "live"), old = seen.get(id); seen.set(id, value);
+  if (old != null && old !== value) { s.classList.add(value > old ? "rose" : "fell"); setTimeout(() => s.classList.remove("rose", "fell"), 120); } return s;
+}
+function rowsOf(list) { const box = el("div"); box.append(...list); return box; }
+function sized(all) { // a bar for each size: a short grows to the left and a long to the right, from one line
+  const low = Math.min(...all, 0), wide = Math.max(...all, 0) - low || 1, X = (v) => (v - low) / wide * 100;
+  return (v) => { const s = svg("svg", {viewBox: "0 0 100 10", preserveAspectRatio: "none", class: "beam", "aria-hidden": "true"}); s.append(svg("rect", {x: Math.min(X(0), X(v)), y: 2, width: Math.max(Math.abs(X(v) - X(0)), 1.5), height: 6, rx: 1, fill: "var(--other)"})); return s; };
+}
+function beam(v, most) { const s = svg("svg", {viewBox: "-50 0 100 10", width: 100, height: 10, preserveAspectRatio: "none", class: "beam", "aria-hidden": "true"}); if (v == null) return s; const w = Math.max(Math.abs(v) / most * 49, .6); s.append(svg("rect", {x: v < 0 ? -w : 0, y: 2, width: w, height: 6, rx: 1.5, fill: v < 0 ? "var(--bad)" : "var(--good)"}), svg("line", {x1: 0, x2: 0, y1: 0, y2: 10, stroke: "var(--axis)", "stroke-width": .6})); return s; }
+function change(box, gain, start, digits, since) { box.replaceChildren(el("span", arrow(gain, `${money(Math.abs(gain))} (${pct(Math.abs(start > 0 ? gain / start : 0), digits)})`), way(gain)), el("span", since, "soft")); }
+const nameOf = (coin) => coin === "USD" ? "Cash" : COINS[coin] || coin;
+function drawKey(name, value) { legend($("worthKey"), [...shown.key, ...(name ? [[value == null ? `${name} was not tested on these days` : `${name}, ${money(value)}`, "var(--one)"]] : [])]); }
+let allCoins = "";
+function drawTest(d) {
+  const [f] = d.figures, h = d.holding, self = d.base === "hold", end = d.equity.length - 1, from = span ? Math.max(end - span, 0) : 0, worth = 1000 * d.equity[end], start = 1000 * d.equity[from], gain = worth - start;
+  shown = {d, from, end, start};
+  const head = (i) => { const v = 1000 * d.equity[i ?? end], g = v - start; roll($("balance"), money(v), i != null); change($("change"), g, start, ((v) => v > 10 ? 0 : 1)(Math.abs(g / start)), i == null ? "since " + day(d.days[from]) : desk.matches ? `from ${daysText(d.days[from], d.days[i])}` : `on ${day(d.days[i])}`); };
+  head();
+  // Bitcoin starts with the same money, on the first day of the period that is shown.
+  const at = [...Array(end - from + 1).keys()].map((i) => i + from), base = h.equity[from], mine = at.map((i) => [i, Math.max(1000 * d.equity[i], .01)]), coin = at.map((i) => [i, Math.max(start * h.equity[i] / base, .01)]);
+  const theirs = rival && !desk.matches ? sameStart(rival.own, {d, from, end, start}) : [], all = [...mine, ...theirs, ...(self ? [] : coin)].map((p) => p[1]), color = gain < 0 ? "var(--bad)" : "var(--good)", month = (i) => new Date(d.days[i] + "T00:00Z").toLocaleDateString("en", {timeZone: "UTC", month: "short", year: "numeric"}), x = [[from, month(from), "start"], [end, month(end), "end"]], time = {x, name: (i) => day(d.days[i]), marks: (most) => dayMarks(d.days, from, end, most), point: head};
+  // Room for the best model, whose line can come beside this one.
+  const room = desk.matches && !span && !isPart(d) ? [1.1 * Math.max(0, ...state.tests.filter((t) => !t.live && !isPart(t)).map((t) => t.became || 0))].filter((v) => v > Math.max(...all)) : [];
+  lines($("worth"), [...(self ? [] : [{name: "Bitcoin", color: "var(--other)", width: 1.25, points: coin}]), ...(theirs.length ? [{name: title(rival.model), role: "rival", color: "var(--one)", width: 1.75, points: theirs}] : []), {name: title(d.model), color, points: mine}],
+    {...time, log: Math.max(...all) / Math.min(...all) > 6, base: 1000, from: start, id: `${key(d)} ${span} ${theirs.length ? rival.model : ""} ${d.live ? "live" : ""}`, show: room, height: tall(500), tag: (n) => n >= 1e6 ? brief(n) : cash(n), label: "Value of the account", y: (n) => "$" + (n >= 1e6 ? n / 1e6 + "M" : n >= 1e4 ? n / 1000 + "K" : n.toLocaleString("en")), value: money});
+  shown.key = self ? [] : [[title(d.model), color], [`${money(start)} in Bitcoin`, "var(--other)"]]; if (theirs.length) shown.key = [[title(d.model), color], ...(self ? [] : [["Bitcoin", "var(--other)"]]), [`${title(rival.model)}, ${money(theirs[theirs.length - 1][1])}`, "var(--one)"]]; drawKey();
+  for (const b of document.querySelectorAll("#ranges button")) { b.setAttribute("aria-pressed", Number(b.dataset.days) === span); b.hidden = Number(b.dataset.days) >= end; }
+  for (const b of document.querySelectorAll("#labTabs button")) { const on = b.dataset.part === part; b.setAttribute("aria-selected", on); $("part-" + b.dataset.part).hidden = !on; }
+  const known = d.held[d.held.length - 1], held = [...(known || [])].sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])), left = Math.max(1 - held.reduce((a, c) => a + c[1], 0), 0), parts = !known ? [] : [...held, ...(left > .0005 || !held.length ? [["USD", left || 1, null, null]] : [])];
+  if (known) $("held").replaceChildren(partsBar(parts.map(([c, share]) => [c, share])), desk.matches ? table(["Coin", "Price", "Last day", "Value"], parts.map(([c, share, price, moved]) => c === "USD" ? [coinCell("USD", "", "US dollars"), "", "", money(worth * share)] : [coinCell(c, share < 0 ? " (short)" : ""), price == null ? "–" : priceOf(price), moved == null ? "–" : [arrow(moved, pct(Math.abs(moved), 1)), way(moved)], money(worth * share)])) :
+    rowsOf(parts.map(([c, share, price, moved]) => c === "USD" ? asset("USD", "Cash", "US dollars", money(worth * share)) : asset(c, nameOf(c) + (share < 0 ? " (short)" : ""), price == null ? c : priceOf(price), money(worth * share), moved == null ? "" : arrow(moved, pct(Math.abs(moved), 1)), moved == null ? "" : way(moved)))));
+  else $("held").replaceChildren();
+  if (!known) { const p = el("p", "This backtest did not save what it held at the end. Newer ones do.", "soft"); p.style.marginTop = "16px"; $("held").append(p); }
+  const most = Math.max(...d.coins.map((x) => Math.abs(x[1] || 0)), 1e-9), gained = (v) => v == null ? "small" : (v > 0 ? "+" : "") + money(1000 * v);
+  const many = d.coins.length, seen = allCoins === key(d) ? d.coins : d.coins.slice(0, 10);
+  $("coins").replaceChildren(!many ? el("p", "It has not traded yet.", "soft pad") : desk.matches ? table(["Coin", "Result", ""], seen.map(([c, v]) => [coinCell(c), v == null ? "small" : [gained(v), way(v)], beam(v, most)])) : rowsOf(seen.map(([c, v]) => asset(c, nameOf(c), c, gained(v), "", v == null ? "" : way(v)))));
+  if (seen.length < many) { const b = el("button", `Show all ${many} coins`, "plain wide"); b.onclick = () => { allCoins = key(d); drawTest(d); }; $("coins").append(b); }
+  const g = h.figures;
+  const good = (v) => plus(pct(v, 1)), rows = [[f.short ? "Return so far" : "Return a year", [good(f.growth), way(f.growth)], good(g.growth)], ["Largest loss", pct(f.fall, 1), pct(g.fall, 1)]], top = el("tr"), body = el("tbody"); top.append(...["", self ? "Bitcoin" : "Model", ...(self ? [] : ["Bitcoin"])].map((x) => { const c = el("th", x); c.scope = "col"; return c; }));
+  body.append(top, ...rows.map(([name, mine, his]) => { const r = el("tr"); r.append(el("td", name), Array.isArray(mine) ? el("td", mine[0], mine[1]) : el("td", mine), ...(self ? [] : [el("td", his)])); return r; })); $("versus").replaceChildren(body);
+  $("cheated").hidden = !(d.ahead && d.ahead.length); slides();
+}
+// ---- the menu of models ----
+function setModel(id, m) { const b = $(id); if (b.value === m && b.textContent) return; b.value = m; b.textContent = title(m); b.setAttribute("aria-label", "Model: " + title(m)); }
+const pathOf = {next: "M9 5l7 7-7 7", on: "M5 12.5l4.5 4.5L19 7.5"};
+function item(name, about, note, sign, current, go) {
+  const b = el("button", null, "item"), who = el("span", null, "who"); who.append(el("b", name), el("small", about)); b.append(who); if (note) b.append(el("span", note, "note"));
+  if (sign) { const s = svg("svg", {viewBox: "0 0 24 24", "aria-hidden": "true", class: sign}); s.append(svg("path", {d: pathOf[sign]})); b.append(s); }
+  if (current) b.setAttribute("aria-current", "true"); b.onclick = go; return b;
+}
+const tick1 = () => { const s = svg("svg", {viewBox: "0 0 24 24", "aria-hidden": "true", class: "on"}); s.append(svg("path", {d: pathOf.on})); return s; };
+function popUp(name, list, from, back) {
+  const m = $("menu"); $("menuTitle").textContent = name; $("menuBack").hidden = !back; $("menuBack").onclick = back || null; $("menuList").replaceChildren(...list); m.style.cssText = ""; m.classList.toggle("drop", desk.matches && !!from); if (!m.open) m.showModal(); m.scrollTop = 0;
+  if (m.classList.contains("drop")) {
+    const r = from.getBoundingClientRect(), wide = Math.max(m.offsetWidth, r.width), below = innerHeight - r.bottom - 22, up = below < Math.min(m.scrollHeight, 320) && r.top > below; m.style.width = wide + "px";
+    m.style.left = Math.max(r.left + wide > innerWidth - 16 || r.left > innerWidth / 2 ? r.right - wide : r.left, 16) + "px"; m.style.maxHeight = (up ? r.top - 22 : below) + "px"; m.style.top = up ? "auto" : r.bottom + 6 + "px"; m.style.bottom = up ? innerHeight - r.top + 6 + "px" : "auto";
+  }
+  const items = list.filter((x) => x.matches("button")); (items.find((x) => x.hasAttribute("aria-current")) || items[0]).focus({preventScroll: true});
+}
+$("menu").onkeydown = (e) => { const k = {ArrowDown: 1, ArrowUp: -1}[e.key]; if (!k) return; e.preventDefault(); const items = [...$("menuList").querySelectorAll("button")]; items[(items.indexOf(document.activeElement) + k + items.length) % items.length].focus(); };
+function openMenu(id, done) {
+  const now = $(id).value, all = state.models, known = MENU.flatMap((x) => Array.isArray(x) ? x[2] : [x]);
+  const note = (m) => running(m) ? "Running now" : best(m) ? "" : "Not tested", rated = (b, m, on) => { const t = best(m); if (t && !running(m)) b.append(el("span", plus(pct(t.growth, 1)), "rate " + way(t.growth))); b.append(on ? tick1() : el("i")); return b; };
+  const one = (m) => rated(item(title(m), ABOUT[m] || "", note(m), "", m === now, () => { $("menu").close(); setModel(id, m); if (done) done(m); }), m, m === now);
+  const fill = (name, list, back) => popUp(name, list, $(id), back);
+  const what = el("h3", "Model"); what.append(el("span", "Return a year"));
+  const top = () => fill("Choose a model", [what, ...[...MENU, ...all.filter((m) => !known.includes(m))].flatMap((x) => {
+    if (!Array.isArray(x)) return all.includes(x) ? [one(x)] : [];
+    const own = x[2].filter((m) => all.includes(m)); if (own.length < 2) return own.map(one);
+    return [item(x[0], own.includes(now) ? "Chosen: " + title(now) : x[1], own.some(running) ? "Running now" : `${own.length} versions`, "next", own.includes(now), () => fill(x[0], own.map(one), top))];
+  })]);
+  top();
+}
+$("menuClose").onclick = () => $("menu").close();
+$("menu").onclick = (e) => { if (e.target === $("menu")) $("menu").close(); }; // beside it
+for (const id of ["lModel", "bModel"]) $(id).onclick = () => { if (state) openMenu(id); };
+// What the bot can be told, with what it means. Each asks once more, like its button on a wide screen.
+$("botMenu").onclick = () => {
+  const b = botNow(), on = !!(b && b.kill_state), paused = on && b.kill_state !== "RUNNING", list = [];
+  const add = (id, about, danger) => { const x = item($(id).textContent, about, "", "", false, () => { $("menu").close(); $(id).click(); }); if (danger) x.querySelector("b").className = "down"; list.push(x); };
+  if (on) add("botPause", paused ? "It buys and sells again" : which() === "perps" ? "It opens nothing new, but can still close" : "It buys nothing new, but can still sell");
+  if (!$("botStop").disabled) add("botStop", "The program ends. Its account is kept");
+  if (on && b.open_order_count) add("botCancel", `${b.open_order_count} open. The bot also pauses`, true);
+  if (on && b.account.positions.some((p) => Number(p.quantity))) add("botSell", which() === "perps" ? "Every long and short at the current price, then it pauses" : "All coins at the current price, then it pauses", true);
+  if (list.length) popUp(which() === "perps" ? "Paper bot for perps" : "Paper bot", list, $("botMenu"));
+};
+const again = () => { const t = state.tests.find((x) => key(x) === chosen); if (paced(t)) tick(true); else if (detail) drawTest(detail); };
+$("ranges").onclick = (e) => { const b = e.target.closest("button"); if (b) { span = Number(b.dataset.days); again(); } };
+$("labTabs").onclick = (e) => { const b = e.target.closest("button"); if (b) { part = b.dataset.part; again(); } };
+$("toRun").onclick = () => { if (state.models.includes(picked)) setModel("lModel", picked); document.querySelector('nav [data-tab="run"]').click(); };
+
+// ---- the two bots: spot, and perps. They share one page ----
+const which = () => page === "perps" ? "perps" : "bot", botNow = () => state && state[which()], jobNow = () => state && state.jobs.find((j) => j.group === which() && j.running), botOpen = () => page === "bot" || page === "perps" && perpPart === "bot";
+
+// ---- buttons ----
+function say(text) { $("say").textContent = text; $("say").hidden = false; clearTimeout(say.t); say.t = setTimeout(() => { $("say").hidden = true; }, 4500); }
+async function press(path, body) {
+  try {
+    const r = await fetch(path, {method: "POST", headers: {"X-Phone": "1", "Content-Type": "application/json"}, body: JSON.stringify(body)}), found = await r.json();
+    say(r.ok ? found.text : "Not done: " + found.error); await load(true); return r.ok;
+  } catch { say("Not sent: the computer does not answer"); return false; }
+}
+function ask(title, text, yes, danger) {
+  $("askTitle").textContent = title; $("askText").textContent = text; $("askYes").textContent = yes; $("askYes").className = "go" + (danger ? " danger" : "");
+  return new Promise((done) => { const end = (v) => { $("ask").close(); done(v); }; $("askYes").onclick = () => { end(true); }; $("askNo").onclick = () => end(null); $("ask").oncancel = () => done(null); $("ask").showModal(); });
+}
+const ASK = {real: ["Use real prices?", "The result is kept in the log. A model that learns takes a while: its page shows how long.", "Run it"], bot: ["Start the paper bot?", "It trades with fake money until you stop it.", "Start"], perps: ["Start the paper bot for perps?", "It goes long and short with fake money until you stop it.", "Start"], "perps flatten-all": ["Close everything?", "The bot closes every long and short at the current price, then pauses.", "Close everything", true], prices: ["Update prices?", "It downloads the daily history of Binance.US.", "Update"],
+  "cancel-all": ["Cancel all orders?", "Open orders are cancelled and the bot pauses. What it holds stays.", "Cancel orders", true], "flatten-all": ["Sell everything?", "The bot sells all it holds at the current price, then pauses.", "Sell everything", true], resume: ["Resume trading?", "The bot may buy and sell again.", "Resume"]};
+// The address says what is open, so that going back on a phone works: #results/trend is one model.
+let page = "bot", perpPart = "forecast";
+function openPage(name, model) {
+  const before = which(); page = name; const inside = name === "results" && !!model; if (name === "perps") perpPart = model === "bot" ? "bot" : "forecast"; if (name === "perps" || name === "bot") $(name === "perps" ? "perpStage" : "bot").append($("botOn"), $("botOff")); // both markets use the same page for their bot
+  if (which() !== before) { botCurve = null; drawnHeld = drawnOrders = $("track").dataset.now = ""; }
+  for (const b of document.querySelectorAll("#perpParts button")) b.setAttribute("aria-pressed", b.dataset.perps === perpPart);
+  for (const b of document.querySelectorAll("nav button")) { const on = b.dataset.tab === name; $(b.dataset.tab).hidden = !on; if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }
+  if (inside && model !== picked) { picked = model; chosen = null; pointed = null; }
+  $("results").classList.toggle("open", inside); if (state && !inside) railNow = ""; scrollTo(0, 0); labDrawn = ""; show(); showTitle(); slides();
+}
+function showTitle() {
+  const b = botNow(), job = jobNow(), on = !!(b && b.kill_state), model = on ? b.model : job && job.about, inside = $("results").classList.contains("open");
+  const text = botOpen() && model ? title(model) : page === "bot" ? "Spot" : page === "perps" ? "Perps" : page === "run" ? "Tools" : inside ? title(picked) : "Backtests"; if ($("title").textContent !== text) $("title").textContent = text;
+  $("back").hidden = page !== "results" || !inside; $("runPill").hidden = !inside || !$("runPill").textContent; $("wayPill").hidden = page !== "perps" || perpPart !== "forecast" || !perps; $("botMenu").hidden = !botOpen() || !job && !on; $("botMenu").textContent = $("botState").textContent; $("botMenu").className = "pill" + ($("botState").classList.contains("down") ? " down" : "");
+  const awake = on && b.kill_state === "RUNNING"; for (const id of ["navOwl", "headOwl", "offOwl", "emptyOwl", "perpOwl"]) owl(id, awake && id.endsWith("dOwl") || awake && id === "navOwl"); $("headOwl").hidden = !botOpen() || !job && !on;
+}
+function route() { const [name, model] = location.hash.slice(1).split("/"); openPage(["results", "run", "perps"].includes(name) ? name : "bot", ["results", "perps"].includes(name) && model ? decodeURIComponent(model) : null); }
+function go(name, model) { const to = "#" + name + (model ? "/" + encodeURIComponent(model) : ""); if (location.hash !== to) history[name === "results" && model && !desk.matches ? "pushState" : "replaceState"](null, "", to); route(); }
+addEventListener("popstate", route); desk.addEventListener("change", () => { if (state) { labDrawn = ""; show(); } });
+$("back").onclick = () => go("results");
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.tab) return go(b.dataset.tab);
+  if (b.dataset.perps) return go("perps", b.dataset.perps === "bot" ? "bot" : null);
+  const name = b.dataset.start === "bot" ? which() : b.dataset.start || b.dataset.order, words = ASK[`${which()} ${name}`] || ASK[name]; if (!name) return;
+  const p = name === "real" ? period() : null; if (p && p.wrong) return showPeriod();
+  const answer = p ? await ask(`Backtest ${title($("lModel").value)}?`, `${daysText(p.from, p.to)}. ${ASK.real[1]}`, "Run it") : words ? await ask(...words) : true; if (!answer) return;
+  b.disabled = true;
+  if (b.dataset.order) await press("/api/order", {name, which: which()});
+  else await press("/api/start", {name, ...(p && years !== "0" ? {from: p.from, to: p.to} : {}), ...(["practice", "check", "real"].includes(name) ? {model: $("lModel").value} : name === "bot" ? {model: $("bModel").value} : {})});
+  b.disabled = false; if (state) showBot();
+});
+async function stop(job) { if (await ask("Stop it?", `${job.title} ${job.about && title(job.about)}`.trim() + " stops now. What it had not saved is lost.", "Stop", true)) await press("/api/stop", {id: job.id}); }
+async function output(job) { $("logText").textContent = "Loading"; $("logBox").showModal(); try { const r = await fetch("/api/log?id=" + encodeURIComponent(job.id)), f = await r.json(); $("logText").textContent = r.ok ? f.text || "Nothing yet" : f.error; } catch { $("logText").textContent = "The computer does not answer"; } $("logText").scrollTop = 1e9; }
+$("logClose").onclick = () => $("logBox").close();
+
+// ---- the days of a backtest ----
+// "All" sends no days, so that the lab uses all it has. An iPhone lets you pick days outside min and max.
+let years = "0";
+const shift = (iso, n) => { const d = new Date(iso + "T00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const yearsBack = (iso, n) => shift(`${iso.slice(0, 4) - n}${iso.slice(4) === "-02-29" ? "-02-28" : iso.slice(4)}`, 1);
+function period() { // {from, to, wrong}
+  const all = state && state.days; if (!all) return {wrong: "There are no prices yet. Update them below."};
+  if (years === "0") return {from: all.first, to: all.last};
+  if (years !== "own") { const from = yearsBack(all.last, Number(years)); return {from: from < all.first ? all.first : from, to: all.last}; }
+  const from = $("from").value, to = $("to").value, wrong = !from || !to ? "Choose both dates." : from < all.first ? `The first possible day is ${day(all.first)}.` : to > all.last ? `The last day with prices is ${day(all.last)}.` : from > to ? "The first date must come before the last." : shift(from, 27) > to ? "Choose at least 28 days." : "";
+  return {from, to, wrong};
+}
+const daysText = (a, b) => `${day(a)} to ${day(b)}`;
+function showPeriod() {
+  const p = period(), all = state && state.days, own = years === "own"; $("period").hidden = !own;
+  for (const b of document.querySelectorAll("#testRanges button")) b.setAttribute("aria-pressed", b.dataset.years === years);
+  for (const id of ["from", "to"]) { if (all) { $(id).min = all.first; $(id).max = all.last; } $(id).setAttribute("aria-invalid", !!(own && p.wrong)); }
+  const says = p.wrong || (own ? `There are prices from ${daysText(all.first, all.last)}` : daysText(p.from, p.to)); if ($("periodSays").textContent !== says) $("periodSays").textContent = says;
+  $("periodSays").className = p.wrong ? "soft wrong" : "soft"; $("testReal").disabled = !!p.wrong; if (all) $("pricesTo").textContent = `Daily, up to ${day(all.last)}`; slides();
+}
+$("testRanges").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.years === "own" && !$("from").value) { const p = period(); if (!p.wrong) { $("from").value = p.from; $("to").value = p.to; } } // go on from what was chosen
+  years = b.dataset.years; showPeriod();
+};
+$("from").oninput = $("to").oninput = showPeriod;
+let everyJob = false;
+function showJobs() {
+  const few = desk.matches ? 8 : 4;
+  const list = state.jobs.slice(0, everyJob ? undefined : few).map((j) => {
+    const line = el("div", null, "line"), see = el("button", null, "who see");
+    const how = j.running ? `Running for ${ago(state.now - j.started)}` : j.code === 0 ? `Finished in ${ago(j.ended - j.started)}` : j.code == null ? "Ended" : j.code < 0 || j.code === 130 ? "Stopped" : "Failed";
+    see.append(el("b", j.about ? `${j.title}, ${title(j.about)}` : j.title), el("small", how + (j.days && j.days[0] && j.days[1] ? `, ${daysText(...j.days)}` : ""), how === "Failed" ? "down" : ""), ...(desk.matches ? [el("small", moment(j.started))] : [])); line.append(el("i", null, "dot " + (j.running ? "on" : how === "Failed" ? "bad" : ""))); see.setAttribute("aria-label", `${see.textContent}. Show the output`); see.onclick = () => output(j); line.append(see);
+    if (j.running) { const b = el("button", "Stop", "plain"); b.onclick = () => stop(j); line.append(b); } else { const s = svg("svg", {viewBox: "0 0 24 24", width: 18, height: 18, "aria-hidden": "true", style: "width:18px;flex:none;fill:none;stroke:var(--soft);stroke-width:1.8"}); s.append(svg("path", {d: pathOf.next})); line.append(s); }
+    return line; });
+  if (!everyJob && state.jobs.length > few) { const more = el("button", "Show all", "plain wide"); more.onclick = () => { everyJob = true; showJobs(); }; list.push(more); }
+  $("jobs").replaceChildren(...(list.length ? list : [el("p", "Nothing yet", "soft")]));
+  for (const id of ["lModel", "bModel"]) if (!$(id).value) setModel(id, state.models.includes("trend") ? "trend" : state.models[0]);
+}
+// A day of prices ends at 00:00 in UTC. The page says when that is here.
+const CLOSES = new Date(new Date().setUTCHours(24, 0, 0, 0)).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"});
+const STATES = {RUNNING: "Running", PAUSED: "Paused", FLATTENING: "Selling", HALTED: "Halted"};
+function showBot() {
+  if (page === "perps" && perpPart !== "bot") { $("botOn").hidden = $("botOff").hidden = true; return; }
+  const b = botNow(), job = jobNow(), on = !!(b && b.kill_state), model = on ? b.model : job && job.about, perps = which() === "perps";
+  $("offSays").textContent = perps ? "Start it, and it trades Bitcoin and Ether perps with fake money, at the prices of Coinbase. It goes long after a rise and short after a fall. It does not follow the GRU." : "Start it, and it trades at Binance.US with fake money."; $("decides").textContent = `${perps ? "It decides" : "It decides right away, and then"} once a day, soon after ${CLOSES}`; $("bField").hidden = $("offOwn").hidden = perps; $("botSell").textContent = perps ? "Close everything" : "Sell everything"; document.querySelector('#botTabs [data-part="held"]').textContent = perps ? "Positions" : "Holdings";
+  $("botOn").hidden = !on && !job; $("botOff").hidden = on || !!job; for (const id of ["botTabs", "botDay"]) $(id).hidden = !on; if (!on) for (const id of ["botHeld", "botOrders", "botSell", "botCancel"]) $(id).hidden = true;
+  if (model) $("botWith").textContent = desk.matches ? `${title(model)}, fake money` : "Fake money";
+  $("botState").textContent = !on ? b && b.error ? "No answer" : "Starting" : b.feeds_lost ? "No prices" : STATES[b.kill_state] || b.kill_state; $("botState").className = (on ? b.kill_state === "RUNNING" && !b.feeds_lost : !(b && b.error)) ? "soft" : "down";
+  const paused = on && b.kill_state !== "RUNNING"; $("botPause").textContent = paused ? "Resume" : "Pause"; $("botPause").dataset.order = paused ? "resume" : "pause"; $("botPause").disabled = !on; $("botStop").disabled = !job; $("botStop").onclick = () => stop(job);
+  if (!on) return;
+  const a = b.account, held = a.positions.filter((p) => Number(p.quantity));
+  showHeld(held, a); showOrders();
+  for (const t of document.querySelectorAll("#botTabs button")) { const on = t.dataset.part === botPart; t.setAttribute("aria-selected", on); $({held: "botHeld", orders: "botOrders"}[t.dataset.part]).hidden = !on; }
+  $("botSell").hidden = !held.length; $("botCancel").hidden = !b.open_order_count;
+  showDay(); slides();
+}
+let botPart = "held", drawnHeld = "", drawnOrders = "";
+$("botTabs").onclick = (e) => { const b = e.target.closest("button"); if (b) { botPart = b.dataset.part; showBot(); } };
+const amount = (q) => q.toLocaleString("en", {maximumSignificantDigits: 5});
+function showHeld(held, a) {
+  const prices = botCurve && botCurve.prices || {}, weeks = botCurve && botCurve.weeks || {}, rows = held.map((p) => { const c = p.instrument_id.split("-")[0], q = Number(p.quantity), paid = Number(p.average_entry_price), [now, day] = prices[c] || [null, null]; return {c, q, paid, now, day, worth: q * (now ?? paid), won: now == null ? null : q * (now - paid), rate: now == null ? null : now / paid - 1}; }).sort((x, y) => y.worth - x.worth);
+  const same = JSON.stringify([rows, a.cash_usd, desk.matches, Object.keys(weeks).length]); if (same === drawnHeld) return; drawnHeld = same;
+  if (which() === "perps") return showPositions(rows, Number(a.equity_usd));
+  const free = Number(a.cash_usd), all = Number(a.equity_usd), bar = partsBar([...rows.map((r) => [r.c, r.worth / all]), ["USD", free / all]]), moved = (v) => v == null ? "–" : [arrow(Number(v.toFixed(4)), pct(Math.abs(v), 2)), way(Number(v.toFixed(4)))];
+  const week = (r) => weeks[r.c] ? spark(weeks[r.c], weeks[r.c][weeks[r.c].length - 1] < weeks[r.c][0] ? "bad" : "good") : null;
+  if (!desk.matches) return $("botHeld").replaceChildren(bar, ...rows.map((r) => { const [text, tone] = r.day == null ? ["", ""] : moved(r.day); return asset(r.c, nameOf(r.c), r.now == null ? `${amount(r.q)} ${r.c}` : priceOf(r.now), money(r.worth), text, tone, null, week(r)); }), asset("USD", "Cash", "US dollars", money(free)));
+  $("botHeld").replaceChildren(bar, table(["Coin", "Price", "24 hours", "7 days", "Value"], [...rows.map((r) => [coinCell(r.c, "", `${amount(r.q)} ${r.c}`), r.now == null ? "–" : live("p" + r.c, r.now, priceOf(r.now)), moved(r.day), week(r) || "", money(r.worth)]), [coinCell("USD", "", "US dollars"), "", "", "", money(free)]]));
+}
+// A position in perps: its size counts for a short too. Left of the middle is short, and right of it long.
+const sideOf = (s) => s < 0 ? "Short" : "Long";
+function stance(shares) { // how much of the account is long and how much is short
+  const sum = (way) => shares.reduce((a, s) => a + Math.max(s * way, 0), 0), [long, short] = [sum(1), sum(-1)];
+  return [long > .0005 ? `${pct(long, 1)} long` : "", short > .0005 ? `${pct(short, 1)} short` : ""].filter(Boolean).join(", ") || "All in cash";
+}
+function showPositions(rows, all) {
+  if (!rows.length) return $("botHeld").replaceChildren(el("p", "No positions now", "soft pad"));
+  const size = (r) => Math.abs(r.worth), won = (r) => r.won == null ? ["–", ""] : [arrow(r.won, money(Math.abs(r.won))), way(Number(r.won.toFixed(2)))], list = [...rows].sort((x, y) => size(y) - size(x)), bars = sized(list.map((r) => r.worth));
+  const says = el("p", `${stance(list.map((r) => r.worth / all))} of the account`, "soft stance"), bar = (r) => bars(r.worth), what = (r) => `${sideOf(r.q)} ${amount(Math.abs(r.q))} ${r.c}`;
+  if (!desk.matches) return $("botHeld").replaceChildren(says, ...list.map((r) => asset(r.c, nameOf(r.c), what(r), money(size(r)), ...won(r), null, bar(r))));
+  $("botHeld").replaceChildren(says, table(["Coin", "Opened at", "Price", "", "Size", "Result so far"], list.map((r) => [coinCell(r.c, "", what(r)), priceOf(r.paid), r.now == null ? "–" : live("p" + r.c, r.now, priceOf(r.now)), bar(r), money(size(r)), won(r)])));
+}
+// ---- the forecasts for perps ----
+const WAYS = {mix: ["Mix", "Three quarters GRU, one quarter simple rule"], gru: ["GRU", "Longs from the network, shorts of falling coins"], rule: ["Simple rule", "Bitcoin and Ether only. The paper bot trades it"], half: ["Half", "Half GRU, half simple rule"]};
+let way1 = "mix", perps = null, drawnPerps = "";
+try { const v = localStorage.getItem("way"); if (WAYS[v]) way1 = v; } catch {}
+const wayWon = (k) => { const w = perps.worth[k]; return w.length > 1 ? w[w.length - 1][1] / 1000 - 1 : null; };
+function setWay(k) { way1 = k; try { localStorage.setItem("way", k); } catch {} if (perps) drawPerps(); }
+$("wayPill").onclick = (e) => popUp("Which forecast", Object.entries(WAYS).map(([k, [name, about]]) => { const v = wayWon(k), b = item(name, about, "", "", k === way1, () => { $("menu").close(); setWay(k); }); if (v != null) b.append(el("span", plus(pct(v, 1)), "rate " + way(Number(v.toFixed(3))))); b.append(k === way1 ? tick1() : el("i")); return b; }), e.currentTarget);
+// On a wide screen the bot and the forecasts are one list, like the models of the backtests.
+let drawnRail = "";
+function showPerpRail() {
+  const b = state.perps, on = b && b.kill_state, says = on ? STATES[b.kill_state] || b.kill_state : jobNow() ? "Starting" : "Off", same = JSON.stringify([says, perpPart, way1, perps && perps.worth]); if (same === drawnRail) return; drawnRail = same;
+  const row = (name, rate, tone, current, go) => { const x = el("button", null, "pick"), who = el("span", null, "who"); who.append(el("b", name)); x.append(who, el("span", rate, "rate " + tone)); if (current) x.setAttribute("aria-current", "true"); x.onclick = go; return x; };
+  const head = el("h2", "Forecasts"); if (perps && perps.worth.mix.length > 1) head.append(el("span", "Return so far"));
+  $("perpRail").replaceChildren(row("Paper bot", says, "soft", perpPart === "bot", () => go("perps", "bot")), head,
+    ...Object.entries(WAYS).map(([k, [name]]) => { const v = perps && wayWon(k); return row(name, v == null ? "" : plus(pct(v, 1)), v == null ? "" : way(Number(v.toFixed(3))), perpPart === "forecast" && k === way1, () => { if (perpPart !== "forecast") go("perps"); setWay(k); }); }));
+}
+async function showPerps() {
+  if (!$("perps").hidden) showPerpRail();
+  if ($("perps").hidden || perpPart !== "forecast") { $("perpOn").hidden = $("perpNone").hidden = true; if ($("perps").hidden || perps || !desk.matches) return; } // beside the bot, the list still shows how each forecast does
+  let error = ""; try { const r = await fetch("/api/perps", {signal: AbortSignal.timeout(15000)}), f = await r.json(); if (r.ok) perps = f.forecasts; else error = f.error; } catch { if (!perps) return; } // the next look tries again
+  if (!$("perps").hidden) showPerpRail(); if ($("perps").hidden || perpPart !== "forecast") return;
+  $("perpNone").hidden = !!perps && !error; $("perpOn").hidden = !perps || !!error; $("perpNoneSays").textContent = error ? "The forecasts could not be read" : "No forecast yet"; if (perps && !error) drawPerps(); showTitle();
+}
+function drawPerps() {
+  const d = perps, same = JSON.stringify([d, way1, innerWidth, desk.matches && innerHeight]); if (same === drawnPerps || document.querySelector("#perpChart .tip:not([hidden])")) return; drawnPerps = same;
+  const mine = d.worth[way1], other = way1 === "rule" ? "mix" : "rule", many = mine.length, worth = mine[many - 1][1], from = mine[0][0], end = mine[many - 1][0], held = d.wanted[way1], says = stance(held.map((x) => x[1])), first = many < 2;
+  for (const id of ["perpChart", "perpKey", "perpHead"]) $(id).hidden = first; $("wayPill").textContent = WAYS[way1][0];
+  if (first) { const w = $("perpWorth"); delete w.dataset.now; delete w.dataset.shape; w.removeAttribute("aria-label"); w.removeAttribute("role"); w.classList.toggle("long", says.length > 12); w.textContent = says; $("perpChange").replaceChildren(el("span", `Made ${moment(d.made)}`, "first soft")); }
+  else {
+    const values = new Map(mine), color = worth < 1000 ? "var(--bad)" : "var(--good)", head = (t) => { const v = t == null ? worth : values.get(t); if (v == null) return; roll($("perpWorth"), money(v), t != null); change($("perpChange"), v - 1000, 1000, 2, t == null ? "since " + moment(from, true) : "on " + moment(t, true)); }; head();
+    lines($("perpChart"), [{name: WAYS[other][0], color: "var(--other)", width: 1.25, points: d.worth[other]}, {name: WAYS[way1][0], color, points: mine}],
+      {name: (t) => moment(t, true), marks: (most) => timeMarks(from, end, most), point: head, from: 1000, id: way1, height: tall(470), label: `What $1,000 became with the forecast ${WAYS[way1][0]}`, y: (n) => brief(n, 2), tag: money, value: money});
+    legend($("perpKey"), [[WAYS[way1][0], color], [WAYS[other][0], "var(--other)"]]); $("perpDay").textContent = `Forecast of ${moment(d.made, true)}`; $("perpSays").textContent = says;
+  }
+  const bar = sized(held.map((x) => x[1])), won = (s, m) => { const v = m == null ? null : Number((Math.sign(s) * m).toFixed(4)); return v == null ? ["", ""] : [arrow(v, pct(Math.abs(v), 2)), way(v)]; };
+  $("perpHeld").replaceChildren(...(!held.length ? [el("p", "It would hold nothing", "soft pad")] : desk.matches ? [table(["Coin", "Side", "", "Size", "Result so far"], held.map(([c, s, m]) => [coinCell(c), sideOf(s), bar(s), pct(Math.abs(s), 1), won(s, m)]))] : held.map(([c, s, m]) => asset(c, nameOf(c), sideOf(s), pct(Math.abs(s), 1), ...won(s, m), null, bar(s)))));
+  $("perpNote").textContent = (first ? "From the second forecast on, a chart shows what $1,000 would have become." : many <= 30 ? "Fewer than 30 days say nothing yet about which forecast is best." : "") + " No orders are placed. The results of single coins are before costs.";
+  $("wayName").textContent = WAYS[way1][0]; $("wayAbout").textContent = WAYS[way1][1]; showPerpRail();
+}
+// The day of the bot, from one decision to the next. Each mark is what it bought or sold at that time.
+function showDay() {
+  const next = new Date().setUTCHours(24, 0, 0, 0) / 1000, first = next - 86400, now = clock(), share = Math.min(Math.max((now - first) / 86400, 0), 1), left = Math.max(next - now, 0), list = (botCurve && botCurve.orders || []).filter((o) => o.at >= first), hour = (t) => new Date(t * 1000).toLocaleTimeString([], {hour: "numeric"});
+  $("until").textContent = left >= 3600 ? `in ${Math.floor(left / 3600)} h ${Math.floor(left % 3600 / 60)} min` : left >= 60 ? `in ${Math.floor(left / 60)} min ${Math.floor(left % 60)} s` : `in ${Math.floor(left)} s`;
+  const same = JSON.stringify([Math.floor(now / 30), list.length, first, !!botCurve]); if ($("track").dataset.now === same) return; $("track").dataset.now = same;
+  const bins = new Map(); for (const o of list) { const k = `${Math.floor((o.at - first) / 1200)} ${o.side}`; bins.set(k, (bins.get(k) || 0) + 1); }
+  let gone = $("track").querySelector(".gone"), at = $("track").querySelector(".at"); if (!gone) { gone = el("i", null, "gone"); at = el("i", null, "at"); at.id = "flyer"; $("track").append(gone, at); }
+  gone.style.clipPath = `inset(0 ${(1 - share) * 100}% 0 0 round 2px)`; at.style.left = share * 100 + "%"; owl("flyer", botNow().kill_state === "RUNNING"); for (const x of $("track").querySelectorAll(".deal")) x.remove();
+  $("track").prepend(...[...bins].map(([k, n]) => { const [bin, side] = k.split(" "), i = el("i", null, `deal ${side === "BUY" ? "up" : "down"}`); i.style.left = (Number(bin) + .5) * 1200 / 864 + "%"; i.style.height = Math.min(5 + n * 1.5, 22) + "px"; return i; }));
+  const buys = list.filter((o) => o.side === "BUY").length, sells = list.length - buys, text = [buys ? `${buys} buy order${buys === 1 ? "" : "s"}` : "", sells ? `${sells} sell order${sells === 1 ? "" : "s"}` : ""].filter(Boolean).join(", ");
+  $("dayFrom").textContent = hour(first); $("dayTo").textContent = hour(next); $("dayDeals").textContent = !botCurve ? "" : text || "No orders today";
+}
+setInterval(() => { const b = botNow(); if (b && b.kill_state && botOpen()) showDay(); }, 1000);
+const ORDERS = {ACKNOWLEDGED: "Open", PARTIALLY_FILLED: "Partly filled", FILLED: "Filled", CANCELLED: "Cancelled", REJECTED: "Refused", EXPIRED: "Expired", CANCEL_PENDING: "Cancelling", UNKNOWN: "Unknown"};
+function showOrders() {
+  const list = botCurve && botCurve.orders || [], same = JSON.stringify([list, desk.matches]); if (same === drawnOrders) return; drawnOrders = same;
+  const kind = (o) => o.side === "BUY" ? "Buy" : "Sell", how = (o) => ORDERS[o.state] || "Sent", total = (o) => o.price == null ? "–" : money(o.price * (o.filled || o.quantity));
+  if (!list.length) return $("botOrders").replaceChildren(el("p", "No orders yet. The bot places them after it decides.", "soft pad"));
+  $("botOrders").replaceChildren(...(desk.matches ? [table(["Coin", "Time", "Total", "Status"], list.map((o) => [coinCell(o.coin, "", `${kind(o)} ${amount(o.quantity)} ${o.coin}`), moment(o.at), total(o), how(o)]))]
+    : list.map((o) => asset(o.coin, `${kind(o)} ${nameOf(o.coin)}`, moment(o.at), total(o), how(o)))));
+}
+// The account of the running bot, like the chart of a backtest. Each look at the bot renews it.
+let botSpan = 0, botCurve = null;
+const moment = (t, short) => new Date(t * 1000).toLocaleString("en", short ? {month: "short", day: "numeric"} : {month: "short", day: "numeric", hour: "numeric", minute: "2-digit"});
+async function showCurve() {
+  const b = botNow(), on = !!(b && b.kill_state), asked = botSpan;
+  if (!on || (botCurve && botCurve.model !== b.model)) botCurve = null;
+  $("botLive").hidden = !on; if (!on || !botOpen()) return;
+  if (!botCurve) { $("botChart").style.minHeight = tall(450) + "px"; $("botRanges").hidden = true; roll($("botWorth"), money(Number(b.account.equity_usd))); $("botChange").textContent = $("botKey").textContent = "\u00a0"; $("botChart").replaceChildren(); $("botChart").drawn = null; }
+  let found = null; try { const r = await fetch(`/api/bot?which=${which()}&days=${asked}`, {signal: AbortSignal.timeout(15000)}); if (r.ok) found = await r.json(); } catch {} // the next look tries again
+  if (!found || asked !== botSpan || !found.curve || !botNow() || found.curve.model !== botNow().model) return;
+  botCurve = found.curve; showBot(); drawCurve();
+}
+function drawCurve() {
+  const d = botCurve; if (!d || !botOpen() || document.querySelector("#botChart .tip:not([hidden])")) return; // not while a finger is on it
+  $("botLive").hidden = false;
+  const mine = d.points, start = mine[0][1], [end, worth] = mine[mine.length - 1], from = mine[0][0], gain = worth - start, color = gain < 0 ? "var(--bad)" : "var(--good)", short = end - from > 2 * 86400;
+  const coin = d.bitcoin && d.model !== "hold" ? d.bitcoin.map(([t, v]) => [t, start * v / d.bitcoin[0][1]]) : null;
+  const prices = new Map(d.bitcoin || []);
+  const values = new Map(mine), head = (t) => { const v = t == null ? worth : values.get(t); if (v == null) return; roll($("botWorth"), money(v), t != null); change($("botChange"), v - start, start, 2, t == null ? "since " + moment(from, short) : "at " + moment(t)); };
+  head();
+  lines($("botChart"), [...(coin ? [{name: "if in Bitcoin", more: (t) => `, price ${money(prices.get(t))}`, color: "var(--other)", width: 1.25, points: coin}] : []), {name: title(d.model), color, points: mine}],
+    {x: end - from < 120 ? [] : [[from, moment(from, short), "start"], [end, short ? moment(end, true) : "Now", "end"]], name: (t) => moment(t), marks: (most) => timeMarks(from, end, most), point: head, from: mine[0][1], id: `${d.model} ${d.days}`, live: true, height: tall(450), label: "Value of the bot's account", y: (n) => brief(n, 2), tag: (n) => n >= 1e6 ? brief(n) : money(n), value: money});
+  legend($("botKey"), coin ? [[title(d.model), color], [`${money(start)} in Bitcoin`, "var(--other)"]] : []);
+  for (const b of document.querySelectorAll("#botRanges button")) { const n = Number(b.dataset.days); b.setAttribute("aria-pressed", n === botSpan); b.hidden = n * 86400 >= end - d.begun; }
+  $("botRanges").hidden = end - d.begun <= 86400; showBot(); slides();
+}
+$("botRanges").onclick = (e) => { const b = e.target.closest("button"); if (b) { botSpan = Number(b.dataset.days); showCurve(); } };
+function show() {
+  if (!state) return;
+  const lab = JSON.stringify([state.tests, state.models, state.jobs.map((j) => [j.id, j.running]), innerWidth, desk.matches && innerHeight]);
+  if (lab !== labDrawn && !$("results").hidden) { labDrawn = lab; showLab(); }
+  showJobs(); showPeriod(); showBot(); showTitle(); showCurve(); showPerps();
+}
+async function load(force) {
+  if ((busy && !force) || document.hidden) return; busy = true;
+  try {
+    const r = await fetch("/api/state", {signal: AbortSignal.timeout(15000)}), found = await r.json();
+    if (!r.ok) throw new Error(found.error); state = found; last = Date.now(); $("lost").hidden = true; show();
+  } catch (error) { $("lost").textContent = error.message === "this app is not for you" ? "This app only answers its owner." : "The computer does not answer. Is it on, and is Tailscale connected?"; $("lost").hidden = false; }
+  busy = false; fresh();
+}
+function fresh() { const old = (Date.now() - last) / 1000; $("fresh").textContent = last ? `Updated ${ago(old)} ago` : "Connecting"; $("fresh").hidden = !!last && old < 20; } // only when it matters
+addEventListener("resize", () => { for (const b of document.querySelectorAll(".slide")) { b.classList.remove("moves"); delete b.dataset.to; } show(); slides(); }); document.addEventListener("visibilitychange", () => load()); setInterval(load, 5000); setInterval(fresh, 1000);
+route(); load();
+</script>
+</body>
+</html>

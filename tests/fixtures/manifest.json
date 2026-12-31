@@ -1,0 +1,47 @@
+{
+  "crash_over_midnight.jsonl": {
+    "description": "2% daily and 15% total loss across 00:00 UTC",
+    "lines": 117,
+    "sha256": "a74eb5fab2af8bbe498a82a2ac569a761a64ffb213a6227c14d1cf3dba13e6a6"
+  },
+  "execution_reports.jsonl": {
+    "description": "scripted reports for six order situations",
+    "lines": 16,
+    "sha256": "baf0187ce2c6d16a77693b64cbb1f14f5a386302f6b0fed532fb5dda30e503a5"
+  },
+  "feed_loss.jsonl": {
+    "description": "silent feed, disconnect and recovery",
+    "lines": 43,
+    "sha256": "19b33135c99cafabae96b8ce49366436cfa455743f63c46eb5a282f0d8717636"
+  },
+  "funding.jsonl": {
+    "description": "positive, negative and zero perp funding, then a 19% mark drop",
+    "lines": 8,
+    "sha256": "09c684c46682e6b0eb74d9babc3c2f8dc67121f2bb203d6d7a655b97da7f435f"
+  },
+  "gaps.jsonl": {
+    "description": "two NO_TRADE bars, then four MISSING bars during a disconnect",
+    "lines": 78,
+    "sha256": "018a3ffed6491616a0af9843c88ffc05e0dcd5f3d56b1653740453596246ab49"
+  },
+  "instruments.jsonl": {
+    "description": "two spot pairs and one perp",
+    "lines": 3,
+    "sha256": "b6e2fb8ed9c171aed34d28731f32328e9022324d677a54d02f85b8ef90991c4f"
+  },
+  "normal.jsonl": {
+    "description": "180 minutes of BTC and ETH bars and quotes",
+    "lines": 1080,
+    "sha256": "7eba06ac40e7aa371f1173ebcef89b466eb9d0bb9993b235cf86f34960eaac94"
+  },
+  "raw_ticks.jsonl": {
+    "description": "duplicate trade, one-tick spike, late trade, real 12% jump",
+    "lines": 26,
+    "sha256": "6668b59a0000d987944aecec015dc295e64b650c57ecfee84d72a046c9a216ab"
+  },
+  "thin_book.jsonl": {
+    "description": "small quote sizes and volumes that force partial fills",
+    "lines": 40,
+    "sha256": "d1e3a1e42bee986bfc449331dfc44a249e96e87abc09f07a10cef2def1b04e0c"
+  }
+}

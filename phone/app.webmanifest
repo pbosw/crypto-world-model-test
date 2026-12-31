@@ -1,0 +1,3 @@
+{"name": "Bot Test", "short_name": "Bot Test", "start_url": "/", "display": "standalone",
+ "background_color": "#15171c", "theme_color": "#15171c",
+ "icons": [{"src": "/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}

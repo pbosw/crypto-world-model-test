@@ -1,0 +1,26 @@
+# The same rules for every model.
+
+data = "var/market/daily"      # the daily price files; not in Git
+venue = "BINANCEUS"            # where we trade: its coins, prices and trading. sq import-binance-us
+learn_from = "BINANCE"         # whose prices the models see. "" for those of the venue itself
+earlier_attempts = 5           # tests on real prices before this lab existed: they count
+locked_after = 2023-12-31      # an agent may not test on later days: the owner, 2026-12-29. They are
+                               # for the last test of a finished model. lab/lock.py checks it
+
+account = 1000                 # dollars at the start: a larger account pays more in small coins
+train_days = 730               # history before the first decision
+retrain_days = 91
+cost = 0.002                   # lost on every trade: fee, spread and slippage
+push = 0.02                    # lost on top of it by an order as large as a normal day of trading;
+                               # a quarter of that size costs half as much. Measured on 252 order
+                               # books of Binance.US, 2026-12-27
+# SHORTS: SWITCHED OFF FOR NOW. See lab/engine.py.
+# borrow = 0.0012              # of a short position, for each day: 0.02% every 4 hours, about what
+                               # Kraken asks in the US (December 2026). Binance.US has no shorts
+compare_with = ["hold", "trend"]
+# Binance.US ended these, but they were not worth nothing: a holder could sell them, or got a new
+# coin. So their end is a sale at the last price.
+renamed = [
+    "RNDR", "MATIC", "FTM", "EOS", "MKR", "NANO", "GAL", "DAR", "POLY", "KSHIB",  # a new name
+    "AMP", "BOND", "ICX", "JASMY", "OMG", "OXT", "REP", "SPELL", "STG", "WAVES",  # went on elsewhere
+]

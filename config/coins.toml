@@ -1,0 +1,1372 @@
+# Written by sq find-coins: every coin that was once traded enough on Kraken.
+# learn_only: never among the largest, so models learn from it but nothing trades it.
+# Do not add or remove coins by hand: that would use knowledge of what happened later.
+
+[[coins]]
+instrument_id = "1INCH-USD.SPOT.KRAKEN"
+csv = "1INCHUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "AAVE-USD.SPOT.KRAKEN"
+csv = "AAVEUSD_1.csv"
+price_increment = "0.01"
+
+[[coins]]
+instrument_id = "ACH-USD.SPOT.KRAKEN"
+csv = "ACHUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "ADA-USD.SPOT.KRAKEN"
+csv = "ADAUSD_1.csv"
+price_increment = "0.000001"
+
+[[coins]]
+instrument_id = "AERO-USD.SPOT.KRAKEN"
+csv = "AEROUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "AI16Z-USD.SPOT.KRAKEN"
+csv = "AI16ZUSD_1.csv"
+price_increment = "0.0001"
+last_day = "2025-06-30"
+learn_only = true
+
+[[coins]]
+instrument_id = "AKT-USD.SPOT.KRAKEN"
+csv = "AKTUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "ALGO-USD.SPOT.KRAKEN"
+csv = "ALGOUSD_1.csv"
+price_increment = "0.00001"
+
+[[coins]]
+instrument_id = "ANKR-USD.SPOT.KRAKEN"
+csv = "ANKRUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "ANT-USD.SPOT.KRAKEN"
+csv = "ANTUSD_1.csv"
+price_increment = "0.0001"
+last_day = "2024-06-30"
+learn_only = true
+
+[[coins]]
+instrument_id = "APE-USD.SPOT.KRAKEN"
+csv = "APEUSD_1.csv"
+price_increment = "0.0001"
+
+[[coins]]
+instrument_id = "API3-USD.SPOT.KRAKEN"
+csv = "API3USD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "APT-USD.SPOT.KRAKEN"
+csv = "APTUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "APU-USD.SPOT.KRAKEN"
+csv = "APUUSD_1.csv"
+price_increment = "0.0000001"
+learn_only = true
+
+[[coins]]
+instrument_id = "ARB-USD.SPOT.KRAKEN"
+csv = "ARBUSD_1.csv"
+price_increment = "0.0001"
+
+[[coins]]
+instrument_id = "ASTR-USD.SPOT.KRAKEN"
+csv = "ASTRUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "ATH-USD.SPOT.KRAKEN"
+csv = "ATHUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "ATOM-USD.SPOT.KRAKEN"
+csv = "ATOMUSD_1.csv"
+price_increment = "0.0001"
+
+[[coins]]
+instrument_id = "AUCTION-USD.SPOT.KRAKEN"
+csv = "AUCTIONUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "AVAX-USD.SPOT.KRAKEN"
+csv = "AVAXUSD_1.csv"
+price_increment = "0.01"
+
+[[coins]]
+instrument_id = "AXS-USD.SPOT.KRAKEN"
+csv = "AXSUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "BAL-USD.SPOT.KRAKEN"
+csv = "BALUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "BANANAS31-USD.SPOT.KRAKEN"
+csv = "BANANAS31USD_1.csv"
+price_increment = "0.000001"
+learn_only = true
+
+[[coins]]
+instrument_id = "BAND-USD.SPOT.KRAKEN"
+csv = "BANDUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "BAT-USD.SPOT.KRAKEN"
+csv = "BATUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "BCH-USD.SPOT.KRAKEN"
+csv = "BCHUSD_1.csv"
+price_increment = "0.0001"
+
+[[coins]]
+instrument_id = "BEAM-USD.SPOT.KRAKEN"
+csv = "BEAMUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "BERA-USD.SPOT.KRAKEN"
+csv = "BERAUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "BIO-USD.SPOT.KRAKEN"
+csv = "BIOUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "BLUR-USD.SPOT.KRAKEN"
+csv = "BLURUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "BNB-USD.SPOT.KRAKEN"
+csv = "BNBUSD_1.csv"
+price_increment = "0.01"
+learn_only = true
+
+[[coins]]
+instrument_id = "BODEN-USD.SPOT.KRAKEN"
+csv = "BODENUSD_1.csv"
+price_increment = "0.000001"
+learn_only = true
+
+[[coins]]
+instrument_id = "BONK-USD.SPOT.KRAKEN"
+csv = "BONKUSD_1.csv"
+price_increment = "0.000000001"
+
+[[coins]]
+instrument_id = "BTC-USD.SPOT.KRAKEN"
+csv = "XBTUSD_1.csv"
+price_increment = "0.00001"
+
+[[coins]]
+instrument_id = "CCD-USD.SPOT.KRAKEN"
+csv = "CCDUSD_1.csv"
+price_increment = "0.000001"
+learn_only = true
+
+[[coins]]
+instrument_id = "CFG-USD.SPOT.KRAKEN"
+csv = "CFGUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "CHEX-USD.SPOT.KRAKEN"
+csv = "CHEXUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "CHZ-USD.SPOT.KRAKEN"
+csv = "CHZUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "COMP-USD.SPOT.KRAKEN"
+csv = "COMPUSD_1.csv"
+price_increment = "0.01"
+learn_only = true
+
+[[coins]]
+instrument_id = "COTI-USD.SPOT.KRAKEN"
+csv = "COTIUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "CPOOL-USD.SPOT.KRAKEN"
+csv = "CPOOLUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "CQT-USD.SPOT.KRAKEN"
+csv = "CQTUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "CRO-USD.SPOT.KRAKEN"
+csv = "CROUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "CRV-USD.SPOT.KRAKEN"
+csv = "CRVUSD_1.csv"
+price_increment = "0.0001"
+
+[[coins]]
+instrument_id = "CTSI-USD.SPOT.KRAKEN"
+csv = "CTSIUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "CVX-USD.SPOT.KRAKEN"
+csv = "CVXUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "DASH-USD.SPOT.KRAKEN"
+csv = "DASHUSD_1.csv"
+price_increment = "0.00001"
+
+[[coins]]
+instrument_id = "DOG-USD.SPOT.KRAKEN"
+csv = "DOGUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "DOGE-USD.SPOT.KRAKEN"
+csv = "XDGUSD_1.csv"
+price_increment = "0.0000001"
+
+[[coins]]
+instrument_id = "DOT-USD.SPOT.KRAKEN"
+csv = "DOTUSD_1.csv"
+price_increment = "0.0001"
+
+[[coins]]
+instrument_id = "DRIFT-USD.SPOT.KRAKEN"
+csv = "DRIFTUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "DYDX-USD.SPOT.KRAKEN"
+csv = "DYDXUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "DYM-USD.SPOT.KRAKEN"
+csv = "DYMUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "EDGE-USD.SPOT.KRAKEN"
+csv = "EDGEUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "EGLD-USD.SPOT.KRAKEN"
+csv = "EGLDUSD_1.csv"
+price_increment = "0.01"
+learn_only = true
+
+[[coins]]
+instrument_id = "EIGEN-USD.SPOT.KRAKEN"
+csv = "EIGENUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "ELX-USD.SPOT.KRAKEN"
+csv = "ELXUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "ENA-USD.SPOT.KRAKEN"
+csv = "ENAUSD_1.csv"
+price_increment = "0.0001"
+
+[[coins]]
+instrument_id = "ENJ-USD.SPOT.KRAKEN"
+csv = "ENJUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "ENS-USD.SPOT.KRAKEN"
+csv = "ENSUSD_1.csv"
+price_increment = "0.01"
+learn_only = true
+
+[[coins]]
+instrument_id = "EOS-USD.SPOT.KRAKEN"
+csv = "EOSUSD_1.csv"
+price_increment = "0.00001"
+last_day = "2025-06-30"
+
+[[coins]]
+instrument_id = "ETC-USD.SPOT.KRAKEN"
+csv = "ETCUSD_1.csv"
+price_increment = "0.00001"
+
+[[coins]]
+instrument_id = "ETH-USD.SPOT.KRAKEN"
+csv = "ETHUSD_1.csv"
+price_increment = "0.00001"
+
+[[coins]]
+instrument_id = "ETHFI-USD.SPOT.KRAKEN"
+csv = "ETHFIUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "ETHW-USD.SPOT.KRAKEN"
+csv = "ETHWUSD_1.csv"
+price_increment = "0.001"
+last_day = "2025-06-30"
+learn_only = true
+
+[[coins]]
+instrument_id = "EWT-USD.SPOT.KRAKEN"
+csv = "EWTUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "FARTCOIN-USD.SPOT.KRAKEN"
+csv = "FARTCOINUSD_1.csv"
+price_increment = "0.0001"
+
+[[coins]]
+instrument_id = "FET-USD.SPOT.KRAKEN"
+csv = "FETUSD_1.csv"
+price_increment = "0.0001"
+
+[[coins]]
+instrument_id = "FIL-USD.SPOT.KRAKEN"
+csv = "FILUSD_1.csv"
+price_increment = "0.001"
+
+[[coins]]
+instrument_id = "FLOKI-USD.SPOT.KRAKEN"
+csv = "FLOKIUSD_1.csv"
+price_increment = "0.00000001"
+learn_only = true
+
+[[coins]]
+instrument_id = "FLOW-USD.SPOT.KRAKEN"
+csv = "FLOWUSD_1.csv"
+price_increment = "0.0001"
+
+[[coins]]
+instrument_id = "FLR-USD.SPOT.KRAKEN"
+csv = "FLRUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "FTM-USD.SPOT.KRAKEN"
+csv = "FTMUSD_1.csv"
+price_increment = "0.0001"
+last_day = "2025-03-31"
+
+[[coins]]
+instrument_id = "FWOG-USD.SPOT.KRAKEN"
+csv = "FWOGUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "FXS-USD.SPOT.KRAKEN"
+csv = "FXSUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "GALA-USD.SPOT.KRAKEN"
+csv = "GALAUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "GHIBLI-USD.SPOT.KRAKEN"
+csv = "GHIBLIUSD_1.csv"
+price_increment = "0.000001"
+learn_only = true
+
+[[coins]]
+instrument_id = "GIGA-USD.SPOT.KRAKEN"
+csv = "GIGAUSD_1.csv"
+price_increment = "0.000001"
+learn_only = true
+
+[[coins]]
+instrument_id = "GLMR-USD.SPOT.KRAKEN"
+csv = "GLMRUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "GNO-USD.SPOT.KRAKEN"
+csv = "GNOUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "GOAT-USD.SPOT.KRAKEN"
+csv = "GOATUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "GRIFFAIN-USD.SPOT.KRAKEN"
+csv = "GRIFFAINUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "GRT-USD.SPOT.KRAKEN"
+csv = "GRTUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "GST-USD.SPOT.KRAKEN"
+csv = "GSTUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "GUN-USD.SPOT.KRAKEN"
+csv = "GUNUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "HBAR-USD.SPOT.KRAKEN"
+csv = "HBARUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "HNT-USD.SPOT.KRAKEN"
+csv = "HNTUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "ICP-USD.SPOT.KRAKEN"
+csv = "ICPUSD_1.csv"
+price_increment = "0.001"
+
+[[coins]]
+instrument_id = "ICX-USD.SPOT.KRAKEN"
+csv = "ICXUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "IMX-USD.SPOT.KRAKEN"
+csv = "IMXUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "INIT-USD.SPOT.KRAKEN"
+csv = "INITUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "INJ-USD.SPOT.KRAKEN"
+csv = "INJUSD_1.csv"
+price_increment = "0.001"
+
+[[coins]]
+instrument_id = "IP-USD.SPOT.KRAKEN"
+csv = "IPUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "JAILSTOOL-USD.SPOT.KRAKEN"
+csv = "JAILSTOOLUSD_1.csv"
+price_increment = "0.000001"
+learn_only = true
+
+[[coins]]
+instrument_id = "JASMY-USD.SPOT.KRAKEN"
+csv = "JASMYUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "JTO-USD.SPOT.KRAKEN"
+csv = "JTOUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "JUP-USD.SPOT.KRAKEN"
+csv = "JUPUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "KAITO-USD.SPOT.KRAKEN"
+csv = "KAITOUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "KAR-USD.SPOT.KRAKEN"
+csv = "KARUSD_1.csv"
+price_increment = "0.00001"
+last_day = "2025-06-30"
+learn_only = true
+
+[[coins]]
+instrument_id = "KAS-USD.SPOT.KRAKEN"
+csv = "KASUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "KAVA-USD.SPOT.KRAKEN"
+csv = "KAVAUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "KEEP-USD.SPOT.KRAKEN"
+csv = "KEEPUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "KEY-USD.SPOT.KRAKEN"
+csv = "KEYUSD_1.csv"
+price_increment = "0.000001"
+learn_only = true
+
+[[coins]]
+instrument_id = "KILT-USD.SPOT.KRAKEN"
+csv = "KILTUSD_1.csv"
+price_increment = "0.00001"
+last_day = "2025-06-30"
+learn_only = true
+
+[[coins]]
+instrument_id = "KNC-USD.SPOT.KRAKEN"
+csv = "KNCUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "KP3R-USD.SPOT.KRAKEN"
+csv = "KP3RUSD_1.csv"
+price_increment = "0.01"
+learn_only = true
+
+[[coins]]
+instrument_id = "KSM-USD.SPOT.KRAKEN"
+csv = "KSMUSD_1.csv"
+price_increment = "0.01"
+
+[[coins]]
+instrument_id = "KTA-USD.SPOT.KRAKEN"
+csv = "KTAUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "LCX-USD.SPOT.KRAKEN"
+csv = "LCXUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "LDO-USD.SPOT.KRAKEN"
+csv = "LDOUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "LINK-USD.SPOT.KRAKEN"
+csv = "LINKUSD_1.csv"
+price_increment = "0.00001"
+
+[[coins]]
+instrument_id = "LPT-USD.SPOT.KRAKEN"
+csv = "LPTUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "LRC-USD.SPOT.KRAKEN"
+csv = "LRCUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "LSK-USD.SPOT.KRAKEN"
+csv = "LSKUSD_1.csv"
+price_increment = "0.000001"
+learn_only = true
+
+[[coins]]
+instrument_id = "LTC-USD.SPOT.KRAKEN"
+csv = "LTCUSD_1.csv"
+price_increment = "0.00001"
+
+[[coins]]
+instrument_id = "LUNA-USD.SPOT.KRAKEN"
+csv = "LUNAUSD_1.csv"
+price_increment = "0.00000001"
+
+[[coins]]
+instrument_id = "LUNA2-USD.SPOT.KRAKEN"
+csv = "LUNA2USD_1.csv"
+price_increment = "0.00001"
+last_day = "2025-06-30"
+learn_only = true
+
+[[coins]]
+instrument_id = "MANA-USD.SPOT.KRAKEN"
+csv = "MANAUSD_1.csv"
+price_increment = "0.00001"
+
+[[coins]]
+instrument_id = "MASK-USD.SPOT.KRAKEN"
+csv = "MASKUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "MATIC-USD.SPOT.KRAKEN"
+csv = "MATICUSD_1.csv"
+price_increment = "0.0001"
+last_day = "2025-03-31"
+
+[[coins]]
+instrument_id = "MELANIA-USD.SPOT.KRAKEN"
+csv = "MELANIAUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "MEW-USD.SPOT.KRAKEN"
+csv = "MEWUSD_1.csv"
+price_increment = "0.000001"
+learn_only = true
+
+[[coins]]
+instrument_id = "MINA-USD.SPOT.KRAKEN"
+csv = "MINAUSD_1.csv"
+price_increment = "0.0001"
+
+[[coins]]
+instrument_id = "MKR-USD.SPOT.KRAKEN"
+csv = "MKRUSD_1.csv"
+price_increment = "0.1"
+last_day = "2025-06-30"
+learn_only = true
+
+[[coins]]
+instrument_id = "MLN-USD.SPOT.KRAKEN"
+csv = "MLNUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "MNT-USD.SPOT.KRAKEN"
+csv = "MNTUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "MOG-USD.SPOT.KRAKEN"
+csv = "MOGUSD_1.csv"
+price_increment = "0.0000000001"
+learn_only = true
+
+[[coins]]
+instrument_id = "MOODENG-USD.SPOT.KRAKEN"
+csv = "MOODENGUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "MORPHO-USD.SPOT.KRAKEN"
+csv = "MORPHOUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "MOVR-USD.SPOT.KRAKEN"
+csv = "MOVRUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "MULTI-USD.SPOT.KRAKEN"
+csv = "MULTIUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "NANO-USD.SPOT.KRAKEN"
+csv = "NANOUSD_1.csv"
+price_increment = "0.000001"
+learn_only = true
+
+[[coins]]
+instrument_id = "NEAR-USD.SPOT.KRAKEN"
+csv = "NEARUSD_1.csv"
+price_increment = "0.001"
+
+[[coins]]
+instrument_id = "NIL-USD.SPOT.KRAKEN"
+csv = "NILUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "NOS-USD.SPOT.KRAKEN"
+csv = "NOSUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "OCEAN-USD.SPOT.KRAKEN"
+csv = "OCEANUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "OGN-USD.SPOT.KRAKEN"
+csv = "OGNUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "OM-USD.SPOT.KRAKEN"
+csv = "OMUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "OMG-USD.SPOT.KRAKEN"
+csv = "OMGUSD_1.csv"
+price_increment = "0.000001"
+
+[[coins]]
+instrument_id = "ONDO-USD.SPOT.KRAKEN"
+csv = "ONDOUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "OP-USD.SPOT.KRAKEN"
+csv = "OPUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "OXT-USD.SPOT.KRAKEN"
+csv = "OXTUSD_1.csv"
+price_increment = "0.00001"
+
+[[coins]]
+instrument_id = "PEAQ-USD.SPOT.KRAKEN"
+csv = "PEAQUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "PENDLE-USD.SPOT.KRAKEN"
+csv = "PENDLEUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "PENGU-USD.SPOT.KRAKEN"
+csv = "PENGUUSD_1.csv"
+price_increment = "0.000001"
+
+[[coins]]
+instrument_id = "PEPE-USD.SPOT.KRAKEN"
+csv = "PEPEUSD_1.csv"
+price_increment = "0.000000001"
+
+[[coins]]
+instrument_id = "PERP-USD.SPOT.KRAKEN"
+csv = "PERPUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "PHA-USD.SPOT.KRAKEN"
+csv = "PHAUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "PLUME-USD.SPOT.KRAKEN"
+csv = "PLUMEUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "PNUT-USD.SPOT.KRAKEN"
+csv = "PNUTUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "POL-USD.SPOT.KRAKEN"
+csv = "POLUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "PONKE-USD.SPOT.KRAKEN"
+csv = "PONKEUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "POPCAT-USD.SPOT.KRAKEN"
+csv = "POPCATUSD_1.csv"
+price_increment = "0.0001"
+
+[[coins]]
+instrument_id = "PRIME-USD.SPOT.KRAKEN"
+csv = "PRIMEUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "PROMPT-USD.SPOT.KRAKEN"
+csv = "PROMPTUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "PTB-USD.SPOT.KRAKEN"
+csv = "PTBUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "PUFFER-USD.SPOT.KRAKEN"
+csv = "PUFFERUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "PUMP-USD.SPOT.KRAKEN"
+csv = "PUMPUSD_1.csv"
+price_increment = "0.000001"
+
+[[coins]]
+instrument_id = "PYTH-USD.SPOT.KRAKEN"
+csv = "PYTHUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "QNT-USD.SPOT.KRAKEN"
+csv = "QNTUSD_1.csv"
+price_increment = "0.01"
+learn_only = true
+
+[[coins]]
+instrument_id = "QTUM-USD.SPOT.KRAKEN"
+csv = "QTUMUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "RARE-USD.SPOT.KRAKEN"
+csv = "RAREUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "RARI-USD.SPOT.KRAKEN"
+csv = "RARIUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "RAY-USD.SPOT.KRAKEN"
+csv = "RAYUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "RBC-USD.SPOT.KRAKEN"
+csv = "RBCUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "REN-USD.SPOT.KRAKEN"
+csv = "RENUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "RENDER-USD.SPOT.KRAKEN"
+csv = "RENDERUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "REP-USD.SPOT.KRAKEN"
+csv = "REPUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "REPV2-USD.SPOT.KRAKEN"
+csv = "REPV2USD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "RIZE-USD.SPOT.KRAKEN"
+csv = "RIZEUSD_1.csv"
+price_increment = "0.000001"
+learn_only = true
+
+[[coins]]
+instrument_id = "RLC-USD.SPOT.KRAKEN"
+csv = "RLCUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "RNDR-USD.SPOT.KRAKEN"
+csv = "RNDRUSD_1.csv"
+price_increment = "0.0001"
+last_day = "2024-06-30"
+
+[[coins]]
+instrument_id = "RUNE-USD.SPOT.KRAKEN"
+csv = "RUNEUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "SAGA-USD.SPOT.KRAKEN"
+csv = "SAGAUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "SAND-USD.SPOT.KRAKEN"
+csv = "SANDUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "SAPIEN-USD.SPOT.KRAKEN"
+csv = "SAPIENUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "SBR-USD.SPOT.KRAKEN"
+csv = "SBRUSD_1.csv"
+price_increment = "0.000001"
+learn_only = true
+
+[[coins]]
+instrument_id = "SC-USD.SPOT.KRAKEN"
+csv = "SCUSD_1.csv"
+price_increment = "0.000001"
+
+[[coins]]
+instrument_id = "SCRT-USD.SPOT.KRAKEN"
+csv = "SCRTUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "SDN-USD.SPOT.KRAKEN"
+csv = "SDNUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "SEI-USD.SPOT.KRAKEN"
+csv = "SEIUSD_1.csv"
+price_increment = "0.00001"
+
+[[coins]]
+instrument_id = "SGB-USD.SPOT.KRAKEN"
+csv = "SGBUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "SHIB-USD.SPOT.KRAKEN"
+csv = "SHIBUSD_1.csv"
+price_increment = "0.00000001"
+
+[[coins]]
+instrument_id = "SKY-USD.SPOT.KRAKEN"
+csv = "SKYUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "SNX-USD.SPOT.KRAKEN"
+csv = "SNXUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "SOL-USD.SPOT.KRAKEN"
+csv = "SOLUSD_1.csv"
+price_increment = "0.01"
+
+[[coins]]
+instrument_id = "SPELL-USD.SPOT.KRAKEN"
+csv = "SPELLUSD_1.csv"
+price_increment = "0.000001"
+learn_only = true
+
+[[coins]]
+instrument_id = "SPX-USD.SPOT.KRAKEN"
+csv = "SPXUSD_1.csv"
+price_increment = "0.0001"
+
+[[coins]]
+instrument_id = "SRM-USD.SPOT.KRAKEN"
+csv = "SRMUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "STORJ-USD.SPOT.KRAKEN"
+csv = "STORJUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "STRK-USD.SPOT.KRAKEN"
+csv = "STRKUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "STX-USD.SPOT.KRAKEN"
+csv = "STXUSD_1.csv"
+price_increment = "0.0001"
+
+[[coins]]
+instrument_id = "SUI-USD.SPOT.KRAKEN"
+csv = "SUIUSD_1.csv"
+price_increment = "0.0001"
+
+[[coins]]
+instrument_id = "SUPER-USD.SPOT.KRAKEN"
+csv = "SUPERUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "SUSHI-USD.SPOT.KRAKEN"
+csv = "SUSHIUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "SWELL-USD.SPOT.KRAKEN"
+csv = "SWELLUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "SYN-USD.SPOT.KRAKEN"
+csv = "SYNUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "SYRUP-USD.SPOT.KRAKEN"
+csv = "SYRUPUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "TAO-USD.SPOT.KRAKEN"
+csv = "TAOUSD_1.csv"
+price_increment = "0.0001"
+
+[[coins]]
+instrument_id = "TIA-USD.SPOT.KRAKEN"
+csv = "TIAUSD_1.csv"
+price_increment = "0.0001"
+
+[[coins]]
+instrument_id = "TITCOIN-USD.SPOT.KRAKEN"
+csv = "TITCOINUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "TON-USD.SPOT.KRAKEN"
+csv = "TONUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "TOSHI-USD.SPOT.KRAKEN"
+csv = "TOSHIUSD_1.csv"
+price_increment = "0.0000001"
+learn_only = true
+
+[[coins]]
+instrument_id = "TREMP-USD.SPOT.KRAKEN"
+csv = "TREMPUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "TRUMP-USD.SPOT.KRAKEN"
+csv = "TRUMPUSD_1.csv"
+price_increment = "0.001"
+
+[[coins]]
+instrument_id = "TRX-USD.SPOT.KRAKEN"
+csv = "TRXUSD_1.csv"
+price_increment = "0.000001"
+
+[[coins]]
+instrument_id = "TURBO-USD.SPOT.KRAKEN"
+csv = "TURBOUSD_1.csv"
+price_increment = "0.000001"
+learn_only = true
+
+[[coins]]
+instrument_id = "TVK-USD.SPOT.KRAKEN"
+csv = "TVKUSD_1.csv"
+price_increment = "0.00001"
+last_day = "2025-06-30"
+learn_only = true
+
+[[coins]]
+instrument_id = "UNI-USD.SPOT.KRAKEN"
+csv = "UNIUSD_1.csv"
+price_increment = "0.001"
+
+[[coins]]
+instrument_id = "USDUC-USD.SPOT.KRAKEN"
+csv = "USDUCUSD_1.csv"
+price_increment = "0.000001"
+learn_only = true
+
+[[coins]]
+instrument_id = "USELESS-USD.SPOT.KRAKEN"
+csv = "USELESSUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "VINE-USD.SPOT.KRAKEN"
+csv = "VINEUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "VIRTUAL-USD.SPOT.KRAKEN"
+csv = "VIRTUALUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "VSN-USD.SPOT.KRAKEN"
+csv = "VSNUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "WAL-USD.SPOT.KRAKEN"
+csv = "WALUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "WAVES-USD.SPOT.KRAKEN"
+csv = "WAVESUSD_1.csv"
+price_increment = "0.0001"
+last_day = "2024-03-31"
+learn_only = true
+
+[[coins]]
+instrument_id = "WAXL-USD.SPOT.KRAKEN"
+csv = "WAXLUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "WIF-USD.SPOT.KRAKEN"
+csv = "WIFUSD_1.csv"
+price_increment = "0.0001"
+
+[[coins]]
+instrument_id = "WLD-USD.SPOT.KRAKEN"
+csv = "WLDUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "WLFI-USD.SPOT.KRAKEN"
+csv = "WLFIUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "WOO-USD.SPOT.KRAKEN"
+csv = "WOOUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "XCN-USD.SPOT.KRAKEN"
+csv = "XCNUSD_1.csv"
+price_increment = "0.00001"
+
+[[coins]]
+instrument_id = "XDC-USD.SPOT.KRAKEN"
+csv = "XDCUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "XLM-USD.SPOT.KRAKEN"
+csv = "XLMUSD_1.csv"
+price_increment = "0.00000001"
+
+[[coins]]
+instrument_id = "XMR-USD.SPOT.KRAKEN"
+csv = "XMRUSD_1.csv"
+price_increment = "0.00001"
+
+[[coins]]
+instrument_id = "XNY-USD.SPOT.KRAKEN"
+csv = "XNYUSD_1.csv"
+price_increment = "0.000001"
+learn_only = true
+
+[[coins]]
+instrument_id = "XRP-USD.SPOT.KRAKEN"
+csv = "XRPUSD_1.csv"
+price_increment = "0.000001"
+
+[[coins]]
+instrument_id = "XTZ-USD.SPOT.KRAKEN"
+csv = "XTZUSD_1.csv"
+price_increment = "0.0001"
+
+[[coins]]
+instrument_id = "YFI-USD.SPOT.KRAKEN"
+csv = "YFIUSD_1.csv"
+price_increment = "1"
+
+[[coins]]
+instrument_id = "ZEC-USD.SPOT.KRAKEN"
+csv = "ZECUSD_1.csv"
+price_increment = "0.00001"
+
+[[coins]]
+instrument_id = "ZEREBRO-USD.SPOT.KRAKEN"
+csv = "ZEREBROUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "ZEUS-USD.SPOT.KRAKEN"
+csv = "ZEUSUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true
+
+[[coins]]
+instrument_id = "ZK-USD.SPOT.KRAKEN"
+csv = "ZKUSD_1.csv"
+price_increment = "0.00001"
+learn_only = true
+
+[[coins]]
+instrument_id = "ZORA-USD.SPOT.KRAKEN"
+csv = "ZORAUSD_1.csv"
+price_increment = "0.000001"
+learn_only = true
+
+[[coins]]
+instrument_id = "ZRO-USD.SPOT.KRAKEN"
+csv = "ZROUSD_1.csv"
+price_increment = "0.001"
+learn_only = true
+
+[[coins]]
+instrument_id = "ZRX-USD.SPOT.KRAKEN"
+csv = "ZRXUSD_1.csv"
+price_increment = "0.0001"
+learn_only = true

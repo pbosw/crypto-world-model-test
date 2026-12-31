@@ -1,0 +1,56 @@
+{
+  "crash_over_midnight": {
+    "effects_sha256": "1eaf52a485f7ef6e336ac91d397a72894bd6d00ffff7520efe10ed74f315fb28",
+    "fill_count": 7,
+    "final_equity_usd": "8374.661468099",
+    "input_count": 2518,
+    "inputs_sha256": "232594b0ff30b5b1288a107cbfc5daa02bd5339dd0a81198a9e4beed30d2db1d",
+    "order_count": 14,
+    "state_sha256": "a3a872ce7c6eec6badbf23249f0fa354b2e3c0bb40f49c7bc400d7136748db9a"
+  },
+  "feed_loss": {
+    "effects_sha256": "7154d0abfa7b5e0e6e523abda257109d607936a441d6f373034ff584bbd089dd",
+    "fill_count": 3,
+    "final_equity_usd": "9963.338491930",
+    "input_count": 1326,
+    "inputs_sha256": "1b417752cadd628b291878e8ec185878b34aa698340cef8c7005dd7b12633957",
+    "order_count": 10,
+    "state_sha256": "7c2db6de3bbacb20978db685a164ea26381198a84633b3c220fbcee605d4d4af"
+  },
+  "gaps": {
+    "effects_sha256": "c7f318250f6d0c392134d73b52a81bbab4a1f74a65361050c74a274f6a30a218",
+    "fill_count": 3,
+    "final_equity_usd": "9957.730833400",
+    "input_count": 1942,
+    "inputs_sha256": "787a36786664f24c3307637b09a02fa76c52bd2ad41cd79e392cf30842941b34",
+    "order_count": 16,
+    "state_sha256": "1095272e2aca91b6275138b59c7151aca11dd247a76e4cea190b4ffef6b3aa6b"
+  },
+  "normal": {
+    "effects_sha256": "a2c1c7c7a4195dc2dc0f661fcc7dcb21103b3c94e80d3f9496614482f5a8731c",
+    "fill_count": 11,
+    "final_equity_usd": "10012.0354088305",
+    "input_count": 12234,
+    "inputs_sha256": "4bce82879823f7859cd13a5cd9a262867a69f3c9f3326a5601374eb38f87ad20",
+    "order_count": 162,
+    "state_sha256": "0b91b7415f8b58df84bc7c5189b90c8dfebc28e39a43517b603ccfce564595ab"
+  },
+  "raw_ticks": {
+    "effects_sha256": "f3616f8599d492cc7ec7d05ef367d5d154d6bf917e95153d57ae6ae8ff781f3b",
+    "fill_count": 0,
+    "final_equity_usd": "10000",
+    "input_count": 158,
+    "inputs_sha256": "32ac9cadfa1a5ea64e40b937430b54309e97ea272d5695c14f9a5c2f04fe16a7",
+    "order_count": 0,
+    "state_sha256": "a346f700037a6c7009ace4ddc495f48ab223aa523d78d7a5c03606369d991eab"
+  },
+  "thin_book": {
+    "effects_sha256": "24d76b5668b108ff775fffa7e7a7a41dd2c42450c90a6392be4f7c0860f87065",
+    "fill_count": 27,
+    "final_equity_usd": "9944.928106524",
+    "input_count": 1322,
+    "inputs_sha256": "8afca4973336292c5651d15edbe8add8f1e3f85dccdbc19554eb17b6caf5563a",
+    "order_count": 13,
+    "state_sha256": "ad7bb56086176f017085d1bf6e3676b13897d61a849689731f73a0991eef1235"
+  }
+}

@@ -1,0 +1,35 @@
+[Unit]
+Description=crypto-world-model-test paper trading core for perps
+Wants=network-online.target
+After=network-online.target time-sync.target
+StartLimitIntervalSec=600
+StartLimitBurst=5
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=sqcore
+Group=sqcore
+SupplementaryGroups=sqoper
+WorkingDirectory=/opt/crypto-world-model-test
+ExecStart=/opt/crypto-world-model-test/.venv/bin/sq run --mode PAPER_SIM --config /opt/crypto-world-model-test/config/perps_trading.toml
+Restart=on-failure
+RestartSec=5
+RestartPreventExitStatus=78
+TimeoutStartSec=15min
+TimeoutStopSec=45
+WatchdogSec=60
+OOMScoreAdjust=-900
+RuntimeDirectory=crypto-world-model-test-perp
+RuntimeDirectoryMode=0751
+RuntimeDirectoryPreserve=yes
+StateDirectory=crypto-world-model-test-perp
+StateDirectoryMode=0750
+UMask=0027
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

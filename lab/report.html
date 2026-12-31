@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backtest report</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --edge: rgba(11,11,11,.10);
+  --s1: #257de0; --s2: #f47230; --s3: #00b894;
+  --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
+  --up: 37,125,224; --down: 220,60,61;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --edge: rgba(255,255,255,.10);
+    --s1: #338ced; --s2: #e76624; --s3: #00a888;
+    --up: 51,140,237; --down: 220,60,61;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 26px; line-height: 1.2; margin: 0 0 4px; }
+h2 { font-size: 19px; margin: 40px 0 4px; }
+h3 { font-size: 15px; margin: 0; }
+p { margin: 4px 0 12px; max-width: 75ch; }
+.quiet { color: var(--ink-2); }
+.card { background: var(--surface); border: 1px solid var(--edge); border-radius: 8px; padding: 16px; min-width: 0; }
+.card p { font-size: 13px; color: var(--ink-2); margin: 2px 0 10px; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); gap: 16px; margin-top: 16px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin: 16px 0; }
+.tile b { display: block; font-size: 25px; line-height: 1.25; font-weight: 600; }
+.tile span { font-size: 13px; color: var(--ink-2); display: block; }
+.bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 20px 0 12px; }
+select, button { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--axis);
+  border-radius: 6px; padding: 6px 10px; }
+button { cursor: pointer; }
+select:focus-visible, button:focus-visible, summary:focus-visible, svg:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.note { border-left: 4px solid var(--warning); background: var(--surface); padding: 10px 14px; margin: 16px 0; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { font-weight: 600; color: var(--ink-2); }
+th:first-child, td:first-child { text-align: left; }
+td.text { text-align: left; white-space: normal; color: var(--ink-2); min-width: 260px; }
+tr.group td { font-weight: 600; padding-top: 16px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
+.legend i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+svg { display: block; width: 100%; overflow: visible; }
+svg text { fill: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+summary { cursor: pointer; font-size: 13px; color: var(--ink-2); margin-top: 10px; }
+details .scroll { max-height: 260px; overflow: auto; }
+#tip { position: fixed; pointer-events: none; display: none; background: var(--surface); border: 1px solid var(--axis);
+  border-radius: 6px; padding: 8px 10px; font-size: 13px; z-index: 5; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+#tip div { white-space: nowrap; }
+#tip i { display: inline-block; width: 12px; height: 3px; margin-right: 6px; vertical-align: middle; }
+.heat td { text-align: center; padding: 6px 4px; }
+.heat td:first-child { text-align: left; }
+dt { font-weight: 600; margin-top: 10px; } dd { margin: 0; color: var(--ink-2); max-width: 80ch; }
+@media print { .bar, summary, button { display: none; } .card, tr { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Backtest report</h1>
+  <div class="quiet" id="about"></div>
+  <div id="random"></div>
+  <div class="bar">
+    <label>Model <select id="pick"></select></label>
+    <button id="days">Download daily figures (CSV)</button>
+    <button id="trades">Download every trade (CSV)</button>
+  </div>
+  <div id="body"></div>
+</main>
+<div id="tip" role="status"></div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const NS = "http://www.w3.org/2000/svg", body = document.getElementById("body"), tip = document.getElementById("tip");
+const hold = D.models[0];
+let redraw = [];
+
+const known = v => v !== null && v !== undefined && Number.isFinite(v);
+const minus = t => t.replace("-", "\u2212");
+const fixed = (v, n) => minus(v.toFixed(n).replace(/^-(0\.?0*)$/, "$1"));
+const pct = (v, n = 1) => known(v) ? fixed(100 * v, n) + "%" : "\u2013";
+const num = (v, n = 2) => known(v) ? fixed(v, n) : "\u2013";
+const whole = v => known(v) ? minus(Math.round(v).toLocaleString("en-US")) : "\u2013";
+const usd = v => known(v) ? "$" + whole(v) : "\u2013";
+
+function el(tag, props = {}, ...inside) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k === "style" ? e.style.cssText = v : k in e ? e[k] = v : e.setAttribute(k, v);
+  e.append(...inside.filter(x => x !== null));
+  return e;
+}
+function svg(tag, props, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(props)) k === "style" ? e.style.cssText = v : e.setAttribute(k, v);
+  if (parent) parent.append(e);
+  return e;
+}
+function label(parent, x, y, text, anchor = "middle") {
+  svg("text", { x, y, "text-anchor": anchor }, parent).textContent = text;
+}
+function show(x, y, title, rows) {
+  tip.replaceChildren(el("div", { className: "quiet" }, title), ...rows.map(([color, value, name]) =>
+    el("div", {}, color ? el("i", { style: `background:${color}` }) : "", el("b", {}, value), ` ${name}`)));
+  tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(4, x + 14 + w > innerWidth ? x - w - 14 : x + 14) + "px";
+  tip.style.top = Math.max(4, Math.min(y + 14, innerHeight - h - 4)) + "px";
+}
+const hide = () => { tip.style.display = "none"; };
+
+function table(head, rows) {
+  return el("div", { className: "scroll" }, el("table", {},
+    el("thead", {}, el("tr", {}, ...head.map(h => el("th", { scope: "col" }, h)))),
+    el("tbody", {}, ...rows.map(r => el("tr", {}, ...r.map(c => el("td", {}, c)))))));
+}
+function card(title, text, legend, draw, numbers) {
+  const plot = el("div"), c = el("div", { className: "card" }, el("h3", {}, title), el("p", {}, text));
+  if (legend.length > 1) c.append(el("div", { className: "legend" }, ...legend.map(([color, name]) =>
+    el("span", {}, el("i", { style: `background:${color}` }), name))));
+  c.append(plot);
+  if (numbers) c.append(el("details", {}, el("summary", {}, "Show the numbers"), table(...numbers)));
+  redraw.push(() => { plot.replaceChildren(); draw(plot, Math.max(plot.clientWidth, 280), title); });
+  return c;
+}
+function steps(low, high, count = 5) {
+  const raw = (high - low || 1) / count, p = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].find(m => m * p >= raw) * p, found = [];
+  for (let v = Math.ceil(low / step - 1e-9) * step; v <= high + step * 1e-6; v += step) found.push(Math.abs(v) < step * 1e-6 ? 0 : v);
+  return found;
+}
+function logSteps(low, high) {
+  const found = [];
+  for (let p = Math.floor(Math.log10(low)); p <= Math.ceil(Math.log10(high)); p++)
+    for (const m of [1, 2, 5]) { const v = m * 10 ** p; if (v >= low && v <= high) found.push(v); }
+  return found.length > 1 ? found : steps(low, high);
+}
+
+function lines(series, { format, log = false, zero = false, area = false, refs = [] }) {
+  return (plot, W, title) => {
+    const H = 260, L = 58, R = 12, T = 10, B = 26, n = D.days.length;
+    const all = series.flatMap(s => s.values).filter(known).concat(refs.map(r => r[0]));
+    if (!series.some(s => s.values.some(known))) { plot.append(el("p", {}, "The test is too short for this chart.")); return; }
+    let low = Math.min(...all.slice(0, 1)), high = low;
+    for (const v of all) { if (v < low) low = v; if (v > high) high = v; }
+    if (zero) { low = Math.min(low, 0); high = Math.max(high, 0); }
+    if (high - low < 1e-9) { low -= log ? low * .05 : .05; high += .05; }
+    const f = log ? Math.log : v => v, a = f(low), b = f(high);
+    const X = i => L + (W - L - R) * i / Math.max(n - 1, 1), Y = v => T + (H - T - B) * (1 - (f(v) - a) / (b - a));
+    const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": title, tabindex: 0 }, plot);
+    for (const v of log ? logSteps(low, high) : steps(low, high)) {
+      svg("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: v === 0 ? "var(--axis)" : "var(--grid)" }, s);
+      label(s, L - 8, Y(v) + 4, format(v), "end");
+    }
+    const year = D.days.findIndex(d => d.slice(0, 4) !== D.days[0].slice(0, 4));
+    let last = -99;
+    if (year < 0 || X(year) - L > 90) { label(s, L, H - 6, D.days[0], "start"); last = L + 40; }
+    D.days.forEach((d, i) => {
+      if (i && d.slice(0, 4) !== D.days[i - 1].slice(0, 4) && X(i) - last > 44 && X(i) < W - 20) { label(s, X(i), H - 6, d.slice(0, 4)); last = X(i); }
+    });
+    if (W - R - last > 130) label(s, W - R, H - 6, D.days[n - 1], "end");
+    for (const [v, name] of refs) {
+      svg("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "var(--ink-2)", "stroke-width": 1.5, "stroke-dasharray": "6 4" }, s);
+      label(s, W - R, Y(v) - 5, name, "end");
+    }
+    for (const one of [...series].reverse()) {
+      let path = "", pen = false;
+      one.values.forEach((v, i) => { if (!known(v)) { pen = false; return; } path += `${pen ? "L" : "M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`; pen = true; });
+      if (area) svg("path", { d: `${path}L${X(n - 1)} ${Y(0)}L${X(0)} ${Y(0)}Z`, style: `fill:${one.color};opacity:.1` }, s);
+      svg("path", { d: path, fill: "none", style: `stroke:${one.color}`, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, s);
+    }
+    const cross = svg("line", { y1: T, y2: H - B, stroke: "var(--ink-2)", visibility: "hidden" }, s);
+    let at = n - 1;
+    const point = (i, x, y) => {
+      at = Math.max(0, Math.min(n - 1, i));
+      cross.setAttribute("x1", X(at)); cross.setAttribute("x2", X(at)); cross.setAttribute("visibility", "visible");
+      show(x, y, D.days[at], series.map(o => [o.color, format(o.values[at], true), o.name]).concat(refs.map(r => [null, format(r[0], true), r[2]])));
+    };
+    const out = () => { cross.setAttribute("visibility", "hidden"); hide(); };
+    s.addEventListener("pointermove", e => { const r = s.getBoundingClientRect(); point(Math.round((e.clientX - r.left - L) / (W - L - R) * (n - 1)), e.clientX, e.clientY); });
+    s.addEventListener("pointerleave", out); s.addEventListener("blur", out);
+    s.addEventListener("keydown", e => {
+      const move = { ArrowLeft: -1, ArrowRight: 1, PageUp: -30, PageDown: 30 }[e.key];
+      if (move) { e.preventDefault(); const r = s.getBoundingClientRect(); point(at + move, r.left + X(at + move), r.top + 30); }
+    });
+  };
+}
+
+function columns(values, names, { format, curve = null, curveName = "", bars = "", band = null, ticks }) {
+  return (plot, W, title) => {
+    if (!values.length) { plot.append(el("p", {}, "Nothing to show: it never held anything.")); return; }
+    const H = 240, L = 58, R = 12, T = 10, B = 26, n = values.length, slot = (W - L - R) / n;
+    const all = values.concat(curve || [], band ? [band, -band] : [], [0]), low = Math.min(...all), high = Math.max(...all, 1e-9);
+    const Y = v => T + (H - T - B) * (1 - (v - low) / (high - low)), X = i => L + slot * (i + .5), w = Math.min(24, Math.max(slot - 2, 1));
+    const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": title }, plot);
+    for (const v of steps(low, high, 4)) { svg("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: v ? "var(--grid)" : "var(--axis)" }, s); label(s, L - 8, Y(v) + 4, format(v), "end"); }
+    values.forEach((v, i) => {
+      const y = Y(Math.max(v, 0)), h = Math.abs(Y(v) - Y(0)), r = Math.min(4, w / 2, h), x = X(i) - w / 2, u = v >= 0;
+      const d = u ? `M${x} ${y + h}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h}Z`
+        : `M${x} ${y}V${y + h - r}Q${x} ${y + h} ${x + r} ${y + h}H${x + w - r}Q${x + w} ${y + h} ${x + w} ${y + h - r}V${y}Z`;
+      const mark = svg("path", { d, style: "fill:var(--s1)" }, s);
+      const hit = svg("rect", { x: L + slot * i, y: T, width: slot, height: H - T - B, fill: "transparent" }, s);
+      hit.addEventListener("pointermove", e => { mark.style.opacity = .75; show(e.clientX, e.clientY, names[i], [["var(--s1)", format(v, true), bars]].concat(curve ? [["var(--s2)", format(curve[i], true), curveName]] : [])); });
+      hit.addEventListener("pointerleave", () => { mark.style.opacity = 1; hide(); });
+      if (ticks(i)) label(s, X(i), H - 6, ticks(i));
+    });
+    if (curve) svg("path", { d: curve.map((v, i) => `${i ? "L" : "M"}${X(i)} ${Y(v)}`).join(""), fill: "none", style: "stroke:var(--s2);pointer-events:none", "stroke-width": 2 }, s);
+    if (band) for (const v of [band, -band]) svg("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "var(--ink-2)", "stroke-width": 1.5, "stroke-dasharray": "6 4" }, s);
+    if (band) label(s, W - R, Y(band) - 5, `chance alone: \u00b1${num(band, 3)}`, "end");
+  };
+}
+
+function rows(items, format) {
+  return (plot, W, title) => {
+    if (!items.length) { plot.append(el("p", {}, "It never held anything.")); return; }
+    const L = 92, R = 66, step = 26, H = items.length * step + 4, low = Math.min(0, ...items.map(i => i[1])), high = Math.max(0, ...items.map(i => i[1]));
+    const room = low < 0 ? 62 : 0, X = v => L + room + (W - L - R - room) * (v - low) / (high - low || 1);
+    const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": title }, plot);
+    items.forEach(([name, v], i) => {
+      const y = i * step + 4, x = X(Math.min(v, 0)), w = Math.max(Math.abs(X(v) - X(0)), 1), r = Math.min(4, w), h = 16;
+      const d = v >= 0 ? `M${x} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x}Z`
+        : `M${x + w} ${y}H${x + r}Q${x} ${y} ${x} ${y + r}V${y + h - r}Q${x} ${y + h} ${x + r} ${y + h}H${x + w}Z`;
+      svg("path", { d, style: "fill:var(--s1)" }, s);
+      label(s, L - 8, y + 12, name, "end");
+      label(s, v >= 0 ? x + w + 6 : x - 6, y + 12, format(v), v >= 0 ? "start" : "end");
+      const hit = svg("rect", { x: 0, y: y - 4, width: W, height: step, fill: "transparent" }, s);
+      hit.addEventListener("pointermove", e => show(e.clientX, e.clientY, name, [["var(--s1)", format(v), "on an account that starts with $1,000"]]));
+      hit.addEventListener("pointerleave", hide);
+    });
+    svg("line", { x1: X(0), x2: X(0), y1: 0, y2: H, stroke: "var(--axis)" }, s);
+  };
+}
+
+function monthEnds(...series) {
+  const found = [];
+  D.days.forEach((d, i) => { if (i === D.days.length - 1 || d.slice(0, 7) !== D.days[i + 1].slice(0, 7)) found.push([d, ...series.map(([v, f]) => f(v[i], true))]); });
+  return found;
+}
+
+function heat(m) {
+  const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const most = Math.max(...Object.values(m.months).map(Math.abs), .01);
+  const cell = v => {
+    if (v === undefined) return el("td", {}, "");
+    return el("td", { style: `background:rgba(${v >= 0 ? "var(--up)" : "var(--down)"},${(Math.min(Math.abs(v) / most, 1) * .5).toFixed(2)})` }, pct(v));
+  };
+  return el("div", { className: "card" }, el("h3", {}, "Return of each month and year"),
+    el("p", {}, "Blue is a gain and red a loss. Look for a result that rests on one or two lucky months. The first and last periods can be incomplete."),
+    el("div", { className: "scroll" }, el("table", { className: "heat" },
+      el("thead", {}, el("tr", {}, ...["Year", ...names, "Year", m === hold ? null : hold.name].filter(x => x).map(n => el("th", { style: "text-align:center" }, n)))),
+      el("tbody", {}, ...Object.keys(m.years).map(y => el("tr", {}, el("td", {}, y),
+        ...names.map((_, i) => cell(m.months[`${y}-${String(i + 1).padStart(2, "0")}`])),
+        el("td", {}, el("b", {}, pct(m.years[y]))), m === hold ? null : el("td", {}, pct(hold.years[y]))))))));
+}
+
+const FIGURES = [
+  ["Return"],
+  ["$1,000 became", "became", usd, "What is left of $1,000 at the end, after all costs."],
+  ["Growth a year (CAGR)", "growth", pct, "The steady yearly growth that gives the same end."],
+  ["Swings a year (volatility)", "swings", pct, "How much the account moves around. Standard deviation of daily returns \u00d7 \u221adays in a year."],
+  ["Return for risk"],
+  ["Sharpe ratio", "sharpe", num, "Return divided by swings. Below 0.5 is weak, above 1 is good, above 2 is suspicious for daily trading."],
+  ["Sharpe, low end of 95%", "sharpe_low", num, "Drawn again 2,000 times in blocks of 20 days. If this is below zero, a real edge is not shown."],
+  ["Sharpe, high end of 95%", "sharpe_high", num, "The other end of that range."],
+  ["Sortino ratio", "sortino", num, "Like Sharpe, but only falls count as risk. Target return is zero."],
+  ["Calmar ratio", "calmar", num, "Growth a year divided by the worst fall."],
+  ["Falls"],
+  ["Worst fall (max drawdown)", "fall", pct, "The largest loss from a peak."],
+  ["Longest time below a peak", "under_water", v => whole(v) + " days", "How long you would have waited to be back where you were. Days with a price."],
+  ["Is it real?"],
+  ["t-statistic of the return", "t", num, "Newey-West. Above 2 is the usual minimum; above 3 is better when many ideas were tried."],
+  ["Chance that Sharpe is above zero (PSR)", "sure_above_zero", pct, "Corrected for skew and fat tails, but not for the number of ideas tried."],
+  ["Years of data needed", "years_needed", num, "Minimum track record length: years needed to be 95% sure that Sharpe is above zero."],
+  ["Years of data here", "years", num, "Must be more than the line above."],
+  ["Compared with holding"],
+  ["Beta", "beta", num, "How much it moves with holding. 1 is the same, 0 is independent."],
+  ["Alpha a year", "alpha", pct, "The return that beta does not explain. This is the part that is worth paying for."],
+  ["t-statistic of alpha", "alpha_t", num, "Newey-West. Above 2 means that alpha is probably not chance."],
+  ["Correlation", "correlation", num, "From \u22121 to 1. Low is good if you want something that differs from holding."],
+  ["Information ratio", "information", num, "The extra return over holding, divided by how much that difference swings."],
+  ["Shape of the days"],
+  ["Worst day", "worst", pct, "From one daily value to the next."],
+  ["Best day", "best", pct, "If this explains most of the profit, be careful."],
+  ["Value at risk, 95%", "var", pct, "On the worst 1 day in 20, the loss is at least this."],
+  ["Expected shortfall, 95%", "es", pct, "The average loss on those worst days."],
+  ["Skew", "skew", num, "Below zero: rare large losses. Above zero: rare large gains."],
+  ["Extra kurtosis", "kurtosis", num, "Above zero: more extreme days than a normal distribution has."],
+  ["Days with a gain", "days_up", pct, "Of the days on which the account changed."],
+  ["Profit factor", "profit_factor", num, "All daily gains divided by all daily losses. Above 1 makes money."],
+  ["Trading"],
+  ["Average invested (gross)", "invested", pct, "Long and short positions together, as a share of the account."],
+  ["Most invested", "most_invested", pct, "The largest it ever was."],
+  ["Days with a position", "time_in", pct, "The rest of the time it was in cash."],
+  ["Turnover a year", "turnover", v => num(v, 1) + "\u00d7", "Everything bought and sold in a year, in accounts. High turnover needs low costs."],
+  ["Costs a year", "costs_year", pct, "Fees, spread and slippage, as a share of the account."],
+  ["Trades", "trades", whole, "Buys and sells each count as one."],
+  ["Refused orders", "refused", whole, "There was no price that day, so it could not trade."],
+  ["Coins lost", "lost", whole, "Held when their prices ended, so counted as worth nothing."],
+];
+
+function csv(name, head, lines) {
+  const quote = v => { const t = v === null || v === undefined ? "" : String(v); return /[",\n]/.test(t) ? `"${t.replaceAll('"', '""')}"` : t; };
+  const url = URL.createObjectURL(new Blob([[head, ...lines].map(r => r.map(quote).join(",")).join("\n") + "\n"], { type: "text/csv" }));
+  el("a", { href: url, download: name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function draw(m) {
+  redraw = []; hide();
+  const f = m.figures[0], S1 = "var(--s1)", S2 = "var(--s2)", S3 = "var(--s3)", other = m !== hold;
+  const both = (a, b) => other ? [{ name: m.name, color: S1, values: a }, { name: `${hold.name} (holding)`, color: S2, values: b }] : [{ name: m.name, color: S1, values: a }];
+  const keys = list => list.map(s => [s.color, s.name]);
+  const money = v => known(v) ? "$" + (v >= 10 ? whole(v) : v.toFixed(3).replace(/0$/, "")) : "\u2013", share = (v, full) => pct(v, full ? 1 : 0);
+  const tile = (name, value, text) => el("div", { className: "card tile" }, el("span", {}, name), el("b", {}, value), el("span", {}, text));
+  const checks = [
+    ["The money adds up", m.books < 1e-9, m.books < 1e-9 ? "Every daily change equals gains minus costs, in all three tests." : `Unexplained difference: ${m.books.toExponential(1)} of the starting account.`],
+    ["It does not see the future", m.ahead === null ? null : !m.ahead.length, m.ahead === null ? "Not tested for a model that is only here to compare with." : !m.ahead.length ? "With other prices after many random days, everything up to those days came out the same. This cannot catch a model that loads prices by itself." : `With other prices after a day, something before it changed: ${m.ahead.join(", ")}. Do not trust this result.`],
+    ["It survives double costs", f.trades ? m.figures[1].became > 1000 : null, `$1,000 became ${usd(m.figures[1].became)}. ${m.break_even ? `The gain is gone at about ${num(m.break_even, 1)}\u00d7 the costs (estimate).` : ""}`],
+    ["It survives trading a day late", f.trades ? m.figures[2].became > 1000 : null, `$1,000 became ${usd(m.figures[2].became)}. If one day of delay ruins it, it may rest on prices you cannot get.`],
+    ["There is enough data", known(f.years_needed) ? f.years >= f.years_needed : false, known(f.years_needed) ? `${num(f.years, 1)} years, and ${num(f.years_needed, 1)} are needed for this Sharpe ratio.` : "The return is not above zero, so no amount of data shows an edge."],
+  ];
+  const counted = D.about.attempts && m.counted;
+  const log = both(m.equity[0], hold.equity[0]), falls = both(m.falls, hold.falls), roll = both(m.rolling, hold.rolling);
+  const stress = [["Normal", S1], ["Double costs", S2], ["A day late", S3]].map(([name, color], i) => ({ name, color, values: m.equity[i] }));
+  const invested = [{ name: "Invested", color: S1, values: m.gross }];
+  const bins = m.shape.count.map((_, i) => `${pct(m.shape.edges[i], 2)} to ${pct(m.shape.edges[i + 1], 2)}`), noise = 1.96 / Math.sqrt(D.days.length - 1);
+  const count = (v, full) => full ? num(v, v % 1 ? 1 : 0) + " days" : whole(v), corr = (v, full) => num(v, full ? 3 : 2);
+
+  body.replaceChildren(
+    el("div", { className: "tiles" },
+      tile("Growth a year", pct(f.growth), other ? `${hold.name}: ${pct(hold.figures[0].growth)}` : "after all costs"),
+      tile("Sharpe ratio", num(f.sharpe), `95% range: ${num(f.sharpe_low)} to ${num(f.sharpe_high)}`),
+      tile("Worst fall", pct(f.fall), other ? `${hold.name}: ${pct(hold.figures[0].fall)}` : "from a peak"),
+      tile("Alpha a year", other ? pct(f.alpha) : "\u2013", other ? `t = ${num(f.alpha_t)}, beta = ${num(f.beta)}` : "this is what others are compared with"),
+      tile(counted ? "Chance it is not luck" : "Chance Sharpe is above 0", m.sure > .999 ? ">99.9%" : pct(m.sure), counted ? `after ${D.about.attempts} attempts (DSR)` : "not corrected for attempts (PSR)")),
+    el("h2", {}, "Can this test be trusted?"),
+    el("p", { className: "quiet" }, "These checks come first. If one of the first two fails, ignore everything below."),
+    el("div", { className: "card scroll" }, el("table", {}, el("tbody", {}, ...checks.map(([name, ok, text]) => el("tr", {},
+      el("td", {}, name), el("td", { style: `text-align:left;color:var(--ink)` }, el("span", { style: `color:var(--${ok === null ? "ink-2" : ok ? "good" : "critical"})` }, ok === null ? "\u2013 " : ok ? "\u2713 " : "\u2715 "), ok === null ? "Not tested" : ok ? "Yes" : "No"), el("td", { className: "text" }, text)))))),
+    el("h2", {}, "The account over time"),
+    el("div", { className: "pair", style: "grid-template-columns:minmax(0,1fr)" },
+      card("What $1 became", "Logarithmic scale: the same distance is always the same percentage.", keys(log), lines(log, { format: money, log: true }), [["Date", ...log.map(s => s.name)], monthEnds(...log.map(s => [s.values, money]))])),
+    el("div", { className: "pair" },
+      card("Below the last peak (drawdown)", "How deep the falls are, and how long they last.", keys(falls), lines(falls, { format: share, zero: true }), [["Date", ...falls.map(s => s.name)], monthEnds(...falls.map(s => [s.values, share]))]),
+      card("Sharpe ratio of the last year", "A real edge stays above zero most of the time. One good period is not enough.", keys(roll), lines(roll, { format: v => num(v, 1), zero: true }), [["Date", ...roll.map(s => s.name)], monthEnds(...roll.map(s => [s.values, num]))]),
+      card("Under stress", "The same model with double costs, and with every trade one day late. The lines should stay close together.", keys(stress), lines(stress, { format: money, log: true }), [["Date", ...stress.map(s => s.name)], monthEnds(...stress.map(s => [s.values, money]))]),
+      card("How much was invested", "In accounts: 100% is one full account. Net is long minus short. The rest is cash.", keys(invested), lines(invested, { format: share, zero: true, area: true }), [["Date", ...invested.map(s => s.name)], monthEnds(...invested.map(s => [s.values, share]))])),
+    el("div", { style: "margin-top:16px" }, heat(m)),
+    el("h2", {}, "Where the result comes from"),
+    el("div", { className: "pair", style: "grid-template-columns:minmax(0,1fr)" },
+      card("Gain by coin", "In dollars before costs, on an account that starts with $1,000. If one name makes all the money, it is a bet on that name.", [], rows(m.by_name.map(([n, v]) => [n, 1000 * v]), v => minus((v < 0 ? "-$" : "$") + Math.abs(v).toLocaleString("en-US", { maximumFractionDigits: 0 }))), [["Name", "Gain"], m.by_name.map(([n, v]) => [n, usd(1000 * v)])])),
+    el("div", { className: "pair", style: "grid-template-columns:minmax(0,1fr)" },
+      card("Gain by how much the coins trade", "In dollars before costs, on an account that starts with $1,000. Do not trust a gain that comes from coins under $10,000 a day: few people could have traded at those prices.", [], rows(m.by_trading.map(([n, v]) => [n, 1000 * v]), v => minus((v < 0 ? "-$" : "$") + Math.abs(v).toLocaleString("en-US", { maximumFractionDigits: 0 }))), [["Trading", "Gain"], m.by_trading.map(([n, v]) => [n, usd(1000 * v)])])),
+    el("div", { className: "pair" },
+      card("Size of the daily returns", "The bars are the real days and the line is a normal distribution. Tall outer bars are fat tails: extreme days come more often than simple models say. The outer bars hold everything beyond 5 standard deviations.", [[S1, "Days"], [S2, "Normal distribution"]], columns(m.shape.count, bins, { format: count, curve: m.shape.normal, curveName: "expected if normal", bars: "counted", ticks: i => i % 10 ? "" : pct((m.shape.edges[i] + m.shape.edges[i + 1]) / 2) }), [["Return", "Days", "If normal"], bins.map((b, i) => [b, whole(m.shape.count[i]), num(m.shape.normal[i], 1)])]),
+      card("Does a day depend on earlier days?", "Autocorrelation of daily returns. Bars well outside the dashed lines can mean stale prices, which make a Sharpe ratio look too good.", [], columns(m.before, m.before.map((_, i) => `${i + 1} day${i ? "s" : ""} earlier`), { format: corr, band: noise, bars: "correlation", ticks: i => (i + 1) % 5 && i ? "" : String(i + 1) }), [["Days earlier", "Correlation"], m.before.map((v, i) => [String(i + 1), num(v, 3)])])),
+    el("h2", {}, "All figures"),
+    el("p", { className: "quiet" }, "For a year, and with cash that earns nothing."),
+    el("div", { className: "card scroll" }, el("table", {},
+      el("thead", {}, el("tr", {}, ...["", "Normal", "Double costs", "A day late", other ? hold.name : null].filter(x => x !== null).map(h => el("th", { scope: "col" }, h)), el("th", { style: "text-align:left" }, "What it means"))),
+      el("tbody", {}, ...FIGURES.map(([name, key, format, text]) => key
+        ? el("tr", {}, el("td", {}, name), ...m.figures.map(x => el("td", {}, format(x[key]))), other ? el("td", {}, format(hold.figures[0][key])) : null, el("td", { className: "text" }, text))
+        : el("tr", { className: "group" }, el("td", { colSpan: 6 }, name)))))),
+    el("h2", {}, "How it was tested"), how());
+  redraw.forEach(r => r());
+}
+
+function how() {
+  const r = D.about.rules, item = (a, b) => [el("dt", {}, a), el("dd", {}, b)];
+  return el("div", { className: "card" }, el("dl", { style: "margin:0" },
+    ...item("Walk-forward", `The model learns from ${r.train_days} days, trades the next ${r.retrain_days}, and learns again from everything up to then. It never trades days that it learned from.`),
+    ...item("When it trades", `It decides with the closing price of a day and is filled at that same price. ${D.about.two ? "It learns from the prices of a larger exchange and trades at a smaller one: a purchase is at the higher of the two closes, and a sale at the lower. " : ""}That is slightly too kind, so the test that trades a day late shows whether it matters.`),
+    ...item("Costs", `${pct(r.cost, 2)} of every buy and every sell, and more for a coin that trades little: ${pct(r.push, 1)} extra for an order as large as a normal day of trading, and a quarter of the size costs half of that. An order is never larger than a normal day. The account starts with $${whole(r.account)}.`),
+    ...item("What may be traded", `Every coin with a price that day. Coins that later failed are included if the price files have them, and count as a total loss when their prices end.`),
+    ...item("Chance it is not luck", "Deflated Sharpe ratio (Bailey and L\u00f3pez de Prado, 2014). It compares the Sharpe ratio with the best that the same number of worthless models would give by chance."),
+    ...item("Not included", "Interest on cash, taxes, the effect of our own orders on the price, and moves within a day."),
+    ...item("To run it again", `Code ${D.about.code || "unknown"}. Prices: ${D.about.prices}. Settings: ${Object.entries(r).map(([k, v]) => `${k} = ${v}`).join(", ")}.`)));
+}
+
+const pick = document.getElementById("pick"), chosen = () => D.models[Number(pick.value)];
+D.models.forEach((m, i) => pick.append(el("option", { value: i }, m.name)));
+pick.value = String(Math.max(0, D.models.findIndex(m => m.name === D.about.chosen)));
+pick.addEventListener("change", () => draw(chosen()));
+document.getElementById("about").textContent = `${D.days[0]} to ${D.days[D.days.length - 1]} \u00b7 ${D.about.real ? "real prices" : "random prices"} \u00b7 made ${D.about.made}${D.about.why ? ` \u00b7 ${D.about.why}` : ""}`;
+if (!D.about.real) document.getElementById("random").append(el("div", { className: "note" }, el("b", {}, "\u26a0 Random prices. "), "This shows that the test works. The results say nothing about a market."));
+const safe = t => t.replace(/[^\w.=-]+/g, "_");
+document.getElementById("days").addEventListener("click", () => { const m = chosen(); csv(`${safe(m.name)}-daily.csv`, ["date", "equity", "equity_double_costs", "equity_day_late", "drawdown", "gross", "net", "costs", "holding_equity"], D.days.map((d, i) => [d, m.equity[0][i], m.equity[1][i], m.equity[2][i], m.falls[i], m.gross[i], m.net[i], m.costs[i], hold.equity[0][i]])); });
+document.getElementById("trades").addEventListener("click", () => { const m = chosen(); csv(`${safe(m.name)}-trades.csv`, ["date", "name", "units", "price", "amount_in_starting_accounts", "cost_in_starting_accounts"], m.trades); });
+let wait; addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(() => redraw.forEach(r => r()), 150); });
+draw(chosen());
+</script>
+</body>
+</html>

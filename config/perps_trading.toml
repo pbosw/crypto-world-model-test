@@ -1,0 +1,22 @@
+# Coinbase US perps, long and short, with fake money in an account of its own. Not a spot account:
+# its results say nothing about the spot strategy. This is
+# config/perps.toml with the folders of the services in deploy/. Change both together.
+mode = "PAPER_SIM"
+
+[account]
+account_id = "paper-perps"
+initial_cash_usd = "10000"
+
+[paths]
+state_dir = "/var/lib/crypto-world-model-test-perp"
+market_data_dir = "/var/lib/crypto-world-model-test-perp/market"
+control_socket = "/run/crypto-world-model-test-perp/control.sock"
+
+[risk]
+max_perp_gross_leverage = "1"
+# The owner, 2026-12-29: it fell 27% in the backtest from 2018, so 15% would stop it too soon.
+max_total_drawdown = "0.40"
+
+[strategy]
+strategy_id = "perp-momentum"
+instruments = ["BTC-USD.PERP.COINBASE", "ETH-USD.PERP.COINBASE"]
