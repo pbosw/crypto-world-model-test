@@ -1,4 +1,4 @@
-"""Candles of one second from Binance: downloading them, reading a month, and cutting out views.
+"""Candles of one second: reading a month of them, and cutting out views. README.md has the format.
 
 A view is what the encoder sees: 896 seconds as 448 steps of 8 numbers, each group of them made
 comparable by itself, so a view says nothing about how expensive or how busy a coin is."""
@@ -6,15 +6,10 @@ comparable by itself, so a view says nothing about how expensive or how busy a c
 from __future__ import annotations
 
 import calendar
-import hashlib
-import io
 import math
-import os
-import zipfile
 from collections.abc import Sequence
-from datetime import UTC, date, datetime
+from datetime import date
 
-import httpx
 import numpy as np
 import polars as pl
 import torch
@@ -37,7 +32,6 @@ _FLOOR = 1e-5  # the paper's: made for shares of about $50, see _PRICE
 _PRICE = 50.0
 _MISSING = 600  # seconds without a candle that a whole day may have
 _MOST = 6  # seconds in one step of a view whose time is bent
-_LINKS = "https://data.binance.vision/data"
 
 type Array = NDArray[np.float32]
 
@@ -117,64 +111,6 @@ def views(windows: Tensor, bounds: Tensor) -> Tensor:
         size = (x.var((1, 2), correction=0, keepdim=True) + _FLOOR).sqrt()
         found[:, columns] = (x - x.mean((1, 2), keepdim=True)) / size
     return found.nan_to_num(0).half()
-
-
-# ---- Downloading ----
-
-
-def _checked(web: httpx.Client, link: str) -> bytes | None:
-    """The file, as its own checksum says it is. None if there is no such file."""
-    wanted = web.get(link + ".CHECKSUM")
-    if wanted.status_code == 404:
-        return None
-    content = web.get(link).raise_for_status().content
-    if hashlib.sha256(content).hexdigest() != wanted.raise_for_status().text.split()[0]:
-        raise ValueError(f"{link} is not what its checksum says")
-    return content
-
-
-def _inside(content: bytes) -> bytes:
-    with zipfile.ZipFile(io.BytesIO(content)) as file:
-        return file.read(file.namelist()[0])
-
-
-def download_month(web: httpx.Client, coin: str, name: str) -> bool:
-    """One coin and month of candles, about 20 MB. False if Binance has none."""
-    path = market.DATA / "candles" / coin / f"{name}.parquet"
-    if path.exists():
-        return True
-    pair = f"{coin}USDT"
-    content = _checked(web, f"{_LINKS}/spot/monthly/klines/{pair}/1s/{pair}-1s-{name}.zip")
-    if content is None:
-        return False
-    begin = int(datetime(int(name[:4]), int(name[5:]), 1, tzinfo=UTC).timestamp() * 1000)
-    numbers = [pl.Int64, *[pl.Float64] * 5, pl.Int64, pl.Float64, pl.Int64, *[pl.Float64] * 3]
-    rows = pl.read_csv(
-        _inside(content),
-        has_header=False,
-        new_columns=list("tohlcvTqnbBi"),
-        schema_overrides=numbers,
-    )
-    rows = rows.with_columns(((pl.col("t") - begin) // 1000).cast(pl.Int32).alias("k"))
-    prices = [pl.col(c).cast(pl.Float32) for c in "ohlcvq"]
-    counts = [pl.col("n").cast(pl.Int32), pl.col("b").cast(pl.Float32)]
-    rows = rows.select("k", *prices, *counts).unique("k").sort("k")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    part = path.with_suffix(".part")
-    rows.write_parquet(part, compression="zstd", compression_level=6)
-    os.replace(part, path)
-    return True
-
-
-def download_funding(web: httpx.Client, coin: str, name: str) -> list[tuple[int, float]]:
-    """What the perp of a coin paid in a month: the second, and the rate that longs pay."""
-    for pair in (f"{coin}USDT", f"1000{coin}USDT"):  # some are quoted by the thousand
-        link = f"{_LINKS}/futures/um/monthly/fundingRate/{pair}/{pair}-fundingRate-{name}.zip"
-        if (content := _checked(web, link)) is not None:
-            lines = _inside(content).decode().splitlines()[1:]
-            rows = [line.split(",") for line in lines if line]
-            return [(round(int(r[0]) / 1000), float(r[2])) for r in rows]
-    return []
 
 
 def months_with_candles(coins_and_months: Sequence[tuple[str, str]]) -> list[tuple[str, str]]:
